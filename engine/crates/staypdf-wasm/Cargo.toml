@@ -1,0 +1,18 @@
+[package]
+name = "staypdf-wasm"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "StayPDF text correction engine for the browser, built on the PDF Edit engine."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+p2d-ir = { workspace = true }
+p2d-pdf = { workspace = true }
+p2d-layout = { workspace = true }
+p2d-engine = { workspace = true }
+wasm-bindgen = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
