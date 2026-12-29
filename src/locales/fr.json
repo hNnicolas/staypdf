@@ -6,7 +6,6 @@
   "app.offlineReady": "Prêt à fonctionner hors connexion.",
   "app.updateReady": "Une nouvelle version est prête.",
   "app.reload": "Recharger",
-
   "home.title": "Modifiez vos PDF sans les envoyer nulle part",
   "home.lead": "Corrigez un mot dans sa police d’origine, signez, compressez, assemblez. Tout se passe sur cet appareil : vos fichiers ne sont jamais envoyés.",
   "home.toolsHeading": "Que voulez-vous faire ?",
@@ -16,7 +15,6 @@
   "home.promise3": "On vous dit les limites. Si quelque chose ne peut pas être bien fait, on le dit avant l’enregistrement.",
   "home.openSource": "StayPDF est open source.",
   "home.viewCode": "Lire le code",
-
   "tool.edit.name": "Corriger le texte",
   "tool.edit.short": "Cliquez sur un mot, tapez, la police reste la même.",
   "tool.sign.name": "Signer",
@@ -31,7 +29,6 @@
   "tool.redact.short": "Cachez des informations pour de vrai, pas juste en les recouvrant.",
   "tool.protect.name": "Mot de passe",
   "tool.protect.short": "Ajoutez un mot de passe, ou retirez celui que vous connaissez.",
-
   "seo.home.title": "StayPDF – Éditeur PDF gratuit qui garde vos fichiers privés",
   "seo.home.description": "Corrigez un texte dans sa police d’origine, signez, compressez et assemblez vos PDF dans le navigateur. Gratuit, open source, sans envoi.",
   "seo.edit.title": "Modifier le texte d’un PDF sans changer la police – StayPDF",
@@ -48,7 +45,6 @@
   "seo.redact.description": "Masquez des informations privées dans un PDF pour qu’on ne puisse plus les copier. Gratuit, privé, rien n’est envoyé.",
   "seo.protect.title": "Ajouter ou retirer le mot de passe d’un PDF – StayPDF",
   "seo.protect.description": "Protégez un PDF par mot de passe (AES-256) ou retirez un mot de passe que vous connaissez. Gratuit et privé.",
-
   "file.choose": "Choisir un PDF",
   "file.chooseMany": "Choisir des PDF",
   "file.drop": "ou déposez-le ici",
@@ -62,35 +58,29 @@
   "file.reading": "Ouverture du fichier…",
   "file.pages": "{count} pages",
   "file.page": "1 page",
-
   "password.title": "Ce PDF est protégé",
   "password.label": "Mot de passe",
   "password.help": "Tapez le mot de passe qu’on vous a donné. Sans lui, le fichier ne peut pas être ouvert.",
   "password.wrong": "Ce mot de passe n’est pas le bon. Vérifiez les majuscules et réessayez.",
   "password.submit": "Ouvrir",
   "password.show": "Afficher le mot de passe",
-
   "result.title": "C’est prêt",
   "result.download": "Télécharger {name}",
   "result.size": "{before} → {after}",
   "result.again": "Recommencer",
   "result.continue": "Continuer avec ce fichier",
   "result.saved": "Votre fichier est prêt. Il a été créé sur cet appareil.",
-
   "progress.working": "En cours…",
   "progress.page": "Page {done} sur {total}",
   "progress.image": "Image {done} sur {total}",
   "progress.cancel": "Annuler",
   "progress.cancelled": "Annulé. Votre fichier n’a pas été modifié.",
-
   "error.generic": "Une erreur est survenue. Votre fichier n’a pas été modifié. Réessayez, ou rechargez la page.",
   "error.title": "Ça n’a pas marché",
-
   "loss.title": "Avant de continuer",
   "loss.outline": "Les signets (table des matières) ne seront pas conservés.",
   "loss.form": "Les champs de formulaire deviendront du contenu fixe : on ne pourra plus les remplir.",
   "loss.signature": "Ce PDF porte une signature certifiée. Le modifier rendra cette signature invalide.",
-
   "edit.lead": "Cliquez sur une ligne de texte, tapez votre correction, puis enregistrez.",
   "edit.loading": "Chargement du moteur de texte… (la première fois seulement)",
   "edit.noText": "Il n’y a pas de texte à corriger sur cette page. Elle ressemble à un scan ou une photo.",
@@ -119,7 +109,6 @@
   "edit.listHeading": "Texte de cette page",
   "edit.preview": "Aperçu de la page {page}",
   "edit.engineError": "Le moteur de texte n’a pas pu ouvrir ce PDF. Vous pouvez quand même le signer, le compresser ou l’assembler.",
-
   "sign.lead": "Créez votre signature, puis touchez l’endroit de la page où la placer.",
   "sign.draw": "Dessiner",
   "sign.type": "Taper",
@@ -139,7 +128,6 @@
   "sign.notice": "Cela ajoute une image de votre signature. Ce n’est pas une signature électronique certifiée.",
   "sign.none": "Placez d’abord votre signature sur une page.",
   "sign.make": "Créez d’abord une signature.",
-
   "compress.lead": "Les photos sont réencodées plus légères. Le texte et les dessins restent nets.",
   "compress.level": "Jusqu’où alléger ?",
   "compress.light": "Un peu",
@@ -152,7 +140,6 @@
   "compress.noGain": "Ce PDF n’a pas pu être allégé. Il est sans doute déjà bien compressé, ou surtout composé de texte.",
   "compress.skipped": "{count} images utilisent un format qu’on ne sait pas encore alléger et ont été gardées telles quelles.",
   "compress.gain": "{percent} % plus léger",
-
   "merge.lead": "Ajoutez des PDF, mettez-les dans l’ordre, puis assemblez.",
   "merge.add": "Ajouter des PDF",
   "merge.up": "Monter",
@@ -161,7 +148,6 @@
   "merge.start": "Assembler {count} fichiers",
   "merge.needTwo": "Ajoutez au moins deux PDF.",
   "merge.list": "Fichiers à assembler, dans l’ordre",
-
   "organize.lead": "Déplacez, pivotez ou retirez des pages. Les pages retirées disparaissent vraiment du fichier.",
   "organize.left": "Avancer",
   "organize.right": "Reculer",
@@ -173,7 +159,6 @@
   "organize.save": "Enregistrer",
   "organize.allRemoved": "Gardez au moins une page.",
   "organize.list": "Pages",
-
   "redact.lead": "Tracez des cadres sur ce qui doit disparaître. Ces pages deviennent des images : le texte caché ne peut plus être copié.",
   "redact.howTo": "Glissez sur la page pour tracer un cadre. Au clavier, utilisez « Ajouter un cadre » et les flèches.",
   "redact.add": "Ajouter un cadre",
@@ -182,7 +167,6 @@
   "redact.save": "Masquer et enregistrer",
   "redact.none": "Tracez au moins un cadre.",
   "redact.notice": "Les pages avec un cadre deviennent des images : leur texte ne peut plus être sélectionné ni recherché. Les autres pages ne changent pas.",
-
   "protect.lead": "Ajoutez un mot de passe pour ouvrir le PDF, ou retirez celui que vous connaissez.",
   "protect.add": "Ajouter un mot de passe",
   "protect.remove": "Retirer le mot de passe",
@@ -196,9 +180,24 @@
   "protect.unlocked": "Le mot de passe a été retiré.",
   "protect.notProtected": "Ce PDF n’a pas de mot de passe.",
   "protect.unlockStart": "Retirer le mot de passe",
-
   "footer.privacy": "Aucun envoi, aucun suivi, aucun cookie.",
   "footer.source": "Code source",
   "footer.credit": "Le moteur de correction de texte vient de PDF Edit, par Makio (MIT ou Apache-2.0).",
-  "footer.licenses": "Licences"
+  "footer.licenses": "Licences",
+  "app.noscript": "StayPDF a besoin de JavaScript pour travailler sur vos fichiers, sur votre appareil.",
+  "app.languageCurrent": "Langue : {name}",
+  "offline.heading": "Sans connexion internet",
+  "offline.lead": "StayPDF peut fonctionner sans aucune connexion. Vos fichiers n’en ont jamais eu besoin.",
+  "offline.mac": "Télécharger pour Mac",
+  "offline.macHelp": "Pour les Mac à puce Apple ou Intel, macOS 11 ou plus récent. Fonctionne entièrement hors ligne.",
+  "offline.macFirstOpen": "Cette première version n’est pas encore signée par Apple. La première fois, macOS la bloquera : ouvrez Réglages Système, puis Confidentialité et sécurité, et cliquez sur Ouvrir quand même.",
+  "offline.browser": "Ou gardez-le dans votre navigateur : installez StayPDF depuis la barre d’adresse (Chrome, Edge) ou avec Fichier, puis Ajouter au Dock (Safari sur Mac). Puis préparez tous les outils pour le hors-ligne :",
+  "offline.prepare": "Rendre tous les outils disponibles hors ligne",
+  "offline.preparing": "Téléchargement des outils… {percent} %",
+  "offline.ready": "Tous les outils sont prêts hors ligne sur cet appareil.",
+  "offline.failed": "Le téléchargement s’est arrêté. Vérifiez votre connexion et réessayez.",
+  "offline.unsupported": "Ce navigateur ne peut pas garder StayPDF hors ligne. Utilisez Chrome, Edge, Firefox ou Safari.",
+  "desktop.saved": "Enregistré.",
+  "desktop.saveFailed": "Le fichier n’a pas pu être enregistré à cet endroit. Choisissez un autre dossier.",
+  "offline.size": "Environ {size} à télécharger, une seule fois."
 }

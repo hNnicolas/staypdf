@@ -1,9 +1,22 @@
 import type { ToolId } from '../routes';
 
-const PATHS: Record<
-  ToolId | 'lock' | 'up' | 'down' | 'left' | 'right' | 'rotate' | 'close' | 'undo' | 'redo' | 'file',
-  string
-> = {
+type Extra =
+  | 'lock'
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'rotate'
+  | 'close'
+  | 'undo'
+  | 'redo'
+  | 'file'
+  | 'globe'
+  | 'chevron'
+  | 'check'
+  | 'download';
+
+const PATHS: Record<ToolId | Extra, string> = {
   edit: 'M4 20h4l10-10-4-4L4 16v4zM13.5 6.5l4 4M14 20h6',
   sign: 'M3 17c3-1 4-8 6-8s0 9 2 9 3-5 5-5 1 3 3 3M3 21h18',
   compress: 'M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5',
@@ -21,6 +34,11 @@ const PATHS: Record<
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   file: 'M6 2h8l4 4v16H6zM14 2v4h4',
+  globe:
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9',
+  chevron: 'M6 9l6 6 6-6',
+  check: 'M5 12l5 5 9-10',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 };
 
 export type IconName = keyof typeof PATHS;

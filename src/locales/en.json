@@ -6,7 +6,6 @@
   "app.offlineReady": "Ready to work offline.",
   "app.updateReady": "A new version is ready.",
   "app.reload": "Reload",
-
   "home.title": "Edit your PDFs without sending them anywhere",
   "home.lead": "Fix a word in its own font, sign, compress, merge. Everything happens on this device: your files are never uploaded.",
   "home.toolsHeading": "What do you want to do?",
@@ -16,7 +15,6 @@
   "home.promise3": "We tell you the limits. If something cannot be done well, we say so before you save.",
   "home.openSource": "StayPDF is open source.",
   "home.viewCode": "Read the code",
-
   "tool.edit.name": "Fix text",
   "tool.edit.short": "Click a word, type, keep the original font.",
   "tool.sign.name": "Sign",
@@ -31,7 +29,6 @@
   "tool.redact.short": "Hide private details for real, not just cover them.",
   "tool.protect.name": "Password",
   "tool.protect.short": "Add a password, or remove one you know.",
-
   "seo.home.title": "StayPDF – Free PDF editor that keeps your files private",
   "seo.home.description": "Fix text in its original font, sign, compress and merge PDFs in your browser. Free, open source, no upload, works offline.",
   "seo.edit.title": "Edit PDF text in the original font – StayPDF",
@@ -48,7 +45,6 @@
   "seo.redact.description": "Black out private information in a PDF so it cannot be copied back. Free, private, nothing uploaded.",
   "seo.protect.title": "Add or remove a PDF password – StayPDF",
   "seo.protect.description": "Protect a PDF with a password (AES-256) or remove a password you know. Free and private, in your browser.",
-
   "file.choose": "Choose a PDF",
   "file.chooseMany": "Choose PDFs",
   "file.drop": "or drop it here",
@@ -62,35 +58,29 @@
   "file.reading": "Opening the file…",
   "file.pages": "{count} pages",
   "file.page": "1 page",
-
   "password.title": "This PDF is protected",
   "password.label": "Password",
   "password.help": "Type the password you were given. Without it, the file cannot be opened.",
   "password.wrong": "This password is not right. Check the capital letters and try again.",
   "password.submit": "Open",
   "password.show": "Show password",
-
   "result.title": "Done",
   "result.download": "Download {name}",
   "result.size": "{before} → {after}",
   "result.again": "Start over",
   "result.continue": "Continue with this file",
   "result.saved": "Your file is ready. It was made on this device.",
-
   "progress.working": "Working…",
   "progress.page": "Page {done} of {total}",
   "progress.image": "Image {done} of {total}",
   "progress.cancel": "Cancel",
   "progress.cancelled": "Cancelled. Your file was not changed.",
-
   "error.generic": "Something went wrong. Your file was not changed. Try again, or reload the page.",
   "error.title": "It did not work",
-
   "loss.title": "Before you continue",
   "loss.outline": "The bookmarks (table of contents) will not be kept.",
   "loss.form": "The form fields will become plain content: they can no longer be filled in.",
   "loss.signature": "This PDF has a certified signature. Changing it will make that signature invalid.",
-
   "edit.lead": "Click a line of text, type your correction, then save.",
   "edit.loading": "Loading the text engine… (first time only)",
   "edit.noText": "There is no text to fix on this page. It looks like a scan or a photo.",
@@ -119,7 +109,6 @@
   "edit.listHeading": "Text on this page",
   "edit.preview": "Preview of page {page}",
   "edit.engineError": "The text engine could not open this PDF. You can still sign, compress or merge it.",
-
   "sign.lead": "Make your signature, then tap where it goes on the page.",
   "sign.draw": "Draw",
   "sign.type": "Type",
@@ -139,7 +128,6 @@
   "sign.notice": "This adds a picture of your signature. It is not a certified electronic signature.",
   "sign.none": "Place your signature on a page first.",
   "sign.make": "Make a signature first.",
-
   "compress.lead": "Photos are re-encoded smaller. Text and drawings stay sharp.",
   "compress.level": "How much smaller?",
   "compress.light": "A little",
@@ -152,7 +140,6 @@
   "compress.noGain": "This PDF could not be made smaller. It is probably already well compressed, or mostly text.",
   "compress.skipped": "{count} images use a format we cannot shrink yet and were kept as they were.",
   "compress.gain": "{percent}% smaller",
-
   "merge.lead": "Add PDFs, put them in order, then merge.",
   "merge.add": "Add PDFs",
   "merge.up": "Move up",
@@ -161,7 +148,6 @@
   "merge.start": "Merge {count} files",
   "merge.needTwo": "Add at least two PDFs.",
   "merge.list": "Files to merge, in order",
-
   "organize.lead": "Move, rotate or remove pages. Removed pages are really gone from the file.",
   "organize.left": "Move earlier",
   "organize.right": "Move later",
@@ -173,7 +159,6 @@
   "organize.save": "Save",
   "organize.allRemoved": "Keep at least one page.",
   "organize.list": "Pages",
-
   "redact.lead": "Draw boxes over what must disappear. Those pages become images, so the hidden text cannot be copied back.",
   "redact.howTo": "Drag on the page to draw a box. With a keyboard, use “Add a box” and the arrow keys.",
   "redact.add": "Add a box",
@@ -182,7 +167,6 @@
   "redact.save": "Black out and save",
   "redact.none": "Draw at least one box.",
   "redact.notice": "Pages with a box become images: their text can no longer be selected or searched. Other pages are not changed.",
-
   "protect.lead": "Add a password to open the PDF, or remove one you know.",
   "protect.add": "Add a password",
   "protect.remove": "Remove the password",
@@ -196,9 +180,24 @@
   "protect.unlocked": "The password was removed.",
   "protect.notProtected": "This PDF has no password.",
   "protect.unlockStart": "Remove the password",
-
   "footer.privacy": "No upload, no tracking, no cookies.",
   "footer.source": "Source code",
   "footer.credit": "The text correction engine comes from PDF Edit by Makio (MIT or Apache-2.0).",
-  "footer.licenses": "Licenses"
+  "footer.licenses": "Licenses",
+  "app.noscript": "StayPDF needs JavaScript to work on your files, on your device.",
+  "app.languageCurrent": "Language: {name}",
+  "offline.heading": "Use it without internet",
+  "offline.lead": "StayPDF can work with no connection at all. Your files never needed one.",
+  "offline.mac": "Download for Mac",
+  "offline.macHelp": "For Mac computers with Apple or Intel chips, macOS 11 or later. Works fully offline.",
+  "offline.macFirstOpen": "This first version is not yet signed by Apple. The first time, macOS will block it: open System Settings, then Privacy & Security, and click Open Anyway.",
+  "offline.browser": "Or keep it in your browser: install StayPDF from the address bar (Chrome, Edge) or with File, then Add to Dock (Safari on Mac). Then get every tool ready for offline use:",
+  "offline.prepare": "Make every tool work offline",
+  "offline.preparing": "Downloading the tools… {percent}%",
+  "offline.ready": "All tools are ready offline on this device.",
+  "offline.failed": "The download stopped. Check your connection and try again.",
+  "offline.unsupported": "This browser cannot keep StayPDF offline. Use Chrome, Edge, Firefox or Safari.",
+  "desktop.saved": "Saved.",
+  "desktop.saveFailed": "The file could not be saved there. Choose another folder.",
+  "offline.size": "About {size} to download, only once."
 }
