@@ -3,6 +3,8 @@ name = "staypdf-desktop"
 version = "0.1.0"
 description = "StayPDF as a Mac app: the same tools, no network."
 license = "MIT"
+authors = ["Nicolas Huang"]
+repository = "https://github.com/hNnicolas/staypdf"
 edition = "2021"
 publish = false
 
