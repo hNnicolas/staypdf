@@ -1,7 +1,7 @@
 {
   "name": "StayPDF",
   "short_name": "StayPDF",
-  "description": "Edit, sign, compress and merge PDFs on your device. Your PDFs stay with you.",
+  "description": "Correct, sign, compress, crop, convert and scan PDFs on your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

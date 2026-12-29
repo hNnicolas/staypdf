@@ -1,0 +1,33 @@
+/**
+ * Everything that identifies this site. Values in [BRACKETS] are not known yet: they stay visible on
+ * the page, and `pnpm build:release` (or a Vercel production build) fails while one is left.
+ */
+export const site = {
+  name: 'StayPDF',
+  url: 'https://staypdf.vercel.app',
+  repository: 'https://github.com/hNnicolas/staypdf',
+  publisher: '[PUBLISHER_NAME]',
+  contactEmail: '[CONTACT_EMAIL]',
+  host: {
+    name: 'Vercel Inc.',
+    address: '440 N Barranca Ave #4133, Covina, CA 91723, USA',
+    phone: '[HOST_PHONE]',
+    website: 'https://vercel.com',
+  },
+  /** Shown on the privacy and legal pages, ISO format. */
+  updated: '2026-12-29',
+} as const;
+
+export const links = {
+  download: `${site.repository}/archive/refs/heads/main.zip`,
+  issues: `${site.repository}/issues`,
+  license: `${site.repository}/blob/main/README.md#license`,
+  notices: `${site.repository}/blob/main/THIRD_PARTY_NOTICES.md`,
+  changelog: `${site.repository}/blob/main/CHANGELOG.md`,
+} as const;
+
+export function missingValues(value: unknown = site, path = 'site'): string[] {
+  if (typeof value === 'string') return /\[[A-Z_]+\]/.test(value) ? [`${path}: ${value}`] : [];
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, child]) => missingValues(child, `${path}.${key}`));
+}

@@ -1,8 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import init, { open, save } from '../../src/engine/pkg/staypdf_wasm.js';
-import type { EditView, LineEdit, SaveReport } from '../../src/engine/types';
-import { rewriteWithoutOrphans } from '../../src/lib/clean';
+import init, { convert, open, save } from '../../src/engine/pkg/staypdf_wasm.js';
+import type { ConvertReport, EditView, LineEdit, SaveReport } from '../../src/lib/pdf/engine-types';
+import { rotateAndClean } from '../../src/lib/pdf/document';
 import { containsText, fixture, pdftotext } from './helpers';
 
 beforeAll(async () => {
@@ -24,10 +27,14 @@ function edit(view: EditView, from: string, to: string): LineEdit {
 }
 
 async function saved(edits: LineEdit[]): Promise<{ report: SaveReport; pdf: Uint8Array }> {
-  const out = save(JSON.stringify(edits));
+  const { header, body } = unframe<SaveReport>(save(JSON.stringify(edits)));
+  return { report: header, pdf: await rotateAndClean(body, {}) };
+}
+
+function unframe<T>(out: Uint8Array): { header: T; body: Uint8Array } {
   const length = new DataView(out.buffer, out.byteOffset, 4).getUint32(0, true);
-  const report = JSON.parse(new TextDecoder().decode(out.subarray(4, 4 + length))) as SaveReport;
-  return { report, pdf: await rewriteWithoutOrphans(out.slice(4 + length)) };
+  const header = JSON.parse(new TextDecoder().decode(out.subarray(4, 4 + length))) as T;
+  return { header, body: out.slice(4 + length) };
 }
 
 describe('text correction engine', () => {
@@ -73,5 +80,44 @@ describe('text correction engine', () => {
     expect(report.lines.filter((l) => l.covered)).toEqual([]);
     expect(containsText(pdf, 'Jordan')).toBe(false);
     expect(pdftotext(pdf)).not.toContain('Jordan');
+  });
+
+  it('keeps every other line when one line changes', async () => {
+    const view = openView('secret.pdf');
+    const { pdf } = await saved([edit(view, 'Keep this page.', 'Keep it.')]);
+    const before = pdftotext(fixture('secret.pdf')).split('\n');
+    const after = pdftotext(pdf).split('\n');
+    expect(after).toEqual(before.map((line) => line.replace('Keep this page.', 'Keep it.')));
+  });
+
+  it('keeps French accents', async () => {
+    const view = openView('accents.pdf');
+    const { pdf } = await saved([edit(view, 'Zoé', 'Léo')]);
+    const text = pdftotext(pdf);
+    expect(text).toContain('Élève : Léo Lefèvre, œuvre complète');
+    expect(text).toContain('Reçu le 3 février à Besançon');
+  });
+});
+
+describe('Word conversion', () => {
+  const toWord = (name: string, layout: string) => {
+    const { header, body } = unframe<ConvertReport>(convert(fixture(name), layout));
+    const dir = mkdtempSync(join(tmpdir(), 'staypdf-docx-'));
+    writeFileSync(join(dir, 'out.docx'), body);
+    const xml = execFileSync('unzip', ['-p', join(dir, 'out.docx'), 'word/document.xml'], { encoding: 'utf8' });
+    return { report: header, text: xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '') };
+  };
+
+  for (const layout of ['exact', 'flow']) {
+    it(`writes a readable document (${layout})`, () => {
+      const { report, text } = toWord('accents.pdf', layout);
+      expect(report.pages).toBe(1);
+      expect(text).toContain('Besançon');
+      expect(text).toContain('Zoé Lefèvre');
+    });
+  }
+
+  it('says when a scan has no words', () => {
+    expect(toWord('scan.pdf', 'exact').report.words).toBe(0);
   });
 });

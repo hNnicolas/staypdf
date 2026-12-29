@@ -1,62 +1,67 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import en from '../../src/locales/en.json';
-import fr from '../../src/locales/fr.json';
-import es from '../../src/locales/es.json';
-import de from '../../src/locales/de.json';
-import pt from '../../src/locales/pt.json';
-import ja from '../../src/locales/ja.json';
-import zh from '../../src/locales/zh.json';
-import ko from '../../src/locales/ko.json';
-import { formatSize, loadCatalog, LOCALES, translator } from '../../src/i18n';
-
-const others: Record<string, Record<string, string>> = { fr, es, de, pt, ja, zh, ko };
+import { LOCALES, LOCALE_CODES, formatSize, loadCatalog, translator, type Messages } from '../../src/i18n';
+import en from '../../src/i18n/en.json';
 import { parsePath, pathFor } from '../../src/routes';
 
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const catalogs = import.meta.glob<Messages>('../../src/i18n/*.json', { eager: true, import: 'default' });
+const catalog = (locale: string) => catalogs[`../../src/i18n/${locale}.json`] as Messages;
+const placeholders = (text = '') => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 describe('catalogs', () => {
-  it('cover every locale', () => {
-    expect(Object.keys(others).sort()).toEqual(LOCALES.filter((l) => l !== 'en').sort());
+  it('there is one file per declared language', () => {
+    const files = readdirSync(new URL('../../src/i18n', import.meta.url)).filter((file) => file.endsWith('.json'));
+    expect(files.map((file) => file.replace('.json', '')).sort()).toEqual([...LOCALE_CODES].sort());
   });
 
-  for (const [locale, catalog] of Object.entries(others)) {
-    it(`${locale} has the same keys and placeholders as English`, () => {
-      expect(Object.keys(catalog).sort()).toEqual(Object.keys(en).sort());
+  for (const locale of LOCALE_CODES) {
+    it(`${locale} has every text, with the same placeholders as English`, () => {
+      const texts = catalog(locale) as Record<string, string>;
+      expect(Object.keys(texts).sort()).toEqual(Object.keys(en).sort());
       for (const [key, text] of Object.entries(en)) {
-        expect(placeholders(catalog[key] ?? ''), `${locale} ${key}`).toEqual(placeholders(text));
-        expect(catalog[key]?.trim(), `${locale} ${key}`).not.toBe('');
+        expect(placeholders(texts[key]), `${locale} ${key}`).toEqual(placeholders(text));
+        expect(texts[key]?.trim(), `${locale} ${key}`).not.toBe('');
+      }
+    });
+
+    it(`${locale} search titles and descriptions are not cut by search engines`, () => {
+      for (const [key, text] of Object.entries(catalog(locale))) {
+        if (/^seo\..*\.title$/.test(key)) expect(text.length, key).toBeLessThanOrEqual(65);
+        if (/^seo\..*\.description$/.test(key)) expect(text.length, key).toBeLessThanOrEqual(160);
       }
     });
   }
 
-  it('keep search titles and descriptions within search engine limits', () => {
-    for (const catalog of [en, ...Object.values(others)]) {
-      for (const [key, text] of Object.entries(catalog)) {
-        if (key.endsWith('.title') && key.startsWith('seo.')) expect(text.length, key).toBeLessThanOrEqual(70);
-        if (key.endsWith('.description') && key.startsWith('seo.')) expect(text.length, key).toBeLessThanOrEqual(160);
-      }
-    }
+  it('French punctuation never starts a line', () => {
+    for (const [key, text] of Object.entries(catalog('fr'))) expect(text, key).not.toMatch(/ [:;!?»%]|« /);
   });
 });
 
 describe('translator', () => {
-  it('fills placeholders with localized numbers', async () => {
-    await Promise.all(LOCALES.map(loadCatalog));
-    expect(translator('en')('file.pages', { count: 1200 })).toBe('1,200 pages');
-    expect(translator('fr')('file.pages', { count: 1200 })).toMatch(/^1\s200 pages$/);
-    expect(translator('fr')('edit.change')).toBe('1 ligne modifiée');
+  it('fills in values and plurals the way each language writes them', async () => {
+    await Promise.all(LOCALE_CODES.map(loadCatalog));
+    const [english, french] = [translator('en'), translator('fr')];
+    expect(english.plural('file.summary', 1, { name: 'a.pdf' })).toBe('a.pdf, 1 page');
+    expect(english.plural('file.summary', 1200, { name: 'a.pdf' })).toBe('a.pdf, 1,200 pages');
+    expect(french.plural('file.summary', 1200, { name: 'a.pdf' })).toMatch(/^a\.pdf, 1\s200 pages$/);
     expect(formatSize(2_500_000, 'en')).toBe('2.5 MB');
-    expect(translator('de')('file.pages', { count: 1200 })).toBe('1.200 Seiten');
-    expect(translator('ja')('edit.pageOf', { page: 2, total: 5 })).toBe('5 ページ中 2 ページ');
+    expect(formatSize(2_500_000, 'fr')).toMatch(/^2,5\sMo$/);
   });
 });
 
-describe('routes', () => {
-  it('round-trips paths', () => {
-    expect(parsePath('/fr/edit/')).toEqual({ locale: 'fr', tool: 'edit' });
-    expect(parsePath('/')).toEqual({ locale: 'en', tool: null });
-    expect(parsePath('/unknown/')).toEqual({ locale: 'en', tool: null });
-    expect(pathFor('fr', 'sign')).toBe('/fr/sign/');
-    expect(pathFor('en', null)).toBe('/');
+describe('addresses', () => {
+  it('round-trip', () => {
+    for (const locale of LOCALE_CODES) {
+      expect(parsePath(pathFor(locale, 'sign'))).toEqual({ locale, page: 'sign' });
+      expect(parsePath(pathFor(locale, 'home'))).toEqual({ locale, page: 'home' });
+    }
+    expect(parsePath('/')).toEqual({ locale: 'en', page: 'home' });
+  });
+
+  it('unknown ones are not found', () => {
+    expect(parsePath('/fr/nope/')).toEqual({ locale: 'fr', page: 'notFound' });
+    expect(parsePath('/en/sign/more/')).toEqual({ locale: 'en', page: 'notFound' });
+    expect(parsePath('/constructor/')).toEqual({ locale: 'en', page: 'notFound' });
+    expect(Object.keys(LOCALES)).toEqual(LOCALE_CODES);
   });
 });
