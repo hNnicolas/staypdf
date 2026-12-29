@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AppContext, type AppState, type PdfFile } from './components/context';
 import { Icon } from './components/Icon';
-import { LOCALE_NAMES, LOCALES, translator, type Locale } from './i18n';
+import { LANG_TAGS, loadCatalog, translator, type Locale } from './i18n';
+import { LanguageMenu } from './components/LanguageMenu';
+import { Offline } from './components/Offline';
 import { requestHeadingFocus, takeHeadingFocus } from './focus';
 import { parsePath, pathFor, seoKeys, TOOLS, type Route, type ToolId } from './routes';
 
@@ -17,6 +19,11 @@ const screens: Record<ToolId, ReturnType<typeof lazy>> = {
 
 const SOURCE_URL = 'https://github.com/hNnicolas/staypdf';
 
+const withCatalog = (locale: Locale) =>
+  loadCatalog(locale).catch(() => {
+    // Offline and never fetched: the screen falls back to English rather than not changing.
+  });
+
 function setMeta(selector: string, attribute: string, value: string) {
   document.head.querySelector(selector)?.setAttribute(attribute, value);
 }
@@ -29,19 +36,25 @@ export function App() {
 
   const navigate = useCallback((next: Route) => {
     const path = pathFor(next.locale, next.tool);
-    if (path !== location.pathname) history.pushState(null, '', path);
-    setRoute(next);
+    void withCatalog(next.locale).then(() => {
+      if (path !== location.pathname) history.pushState(null, '', path);
+      setRoute(next);
+    });
   }, []);
 
   useEffect(() => {
-    const onPop = () => setRoute(parsePath(location.pathname));
+    const onPop = () => {
+      const next = parsePath(location.pathname);
+      void withCatalog(next.locale).then(() => setRoute(next));
+    };
     addEventListener('popstate', onPop);
     return () => removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
     const { title, description } = seoKeys(route.tool);
-    document.documentElement.lang = route.locale;
+    document.documentElement.lang = LANG_TAGS[route.locale];
+    if (__DESKTOP__) localStorage.setItem('locale', route.locale);
     document.title = t(title);
     setMeta('meta[name="description"]', 'content', t(description));
     setMeta('link[rel="canonical"]', 'href', new URL(pathFor(route.locale, route.tool), location.origin).href);
@@ -81,22 +94,12 @@ export function App() {
           </span>
           <span className="brand-name">StayPDF</span>
         </a>
-        <nav aria-label={t('app.language')} className="langs">
-          <ul>
-            {LOCALES.map((locale) => (
-              <li key={locale}>
-                <a
-                  {...link(locale, route.tool)}
-                  hrefLang={locale}
-                  lang={locale}
-                  aria-current={locale === route.locale ? 'true' : undefined}
-                >
-                  {LOCALE_NAMES[locale]}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <LanguageMenu
+          current={route.locale}
+          t={t}
+          href={(locale) => pathFor(locale, route.tool)}
+          onPick={(locale, event) => link(locale, route.tool).onClick(event)}
+        />
       </header>
       <main id="main" tabIndex={-1}>
         {Screen ? (
@@ -168,6 +171,7 @@ export function App() {
             </a>
           </p>
         </section>
+        {!__DESKTOP__ && <Offline />}
       </>
     );
   }

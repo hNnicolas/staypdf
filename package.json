@@ -22,12 +22,16 @@
     "fixtures": "node scripts/make-fixtures.mjs",
     "predev": "node scripts/copy-pdfjs.mjs",
     "prebuild": "node scripts/copy-pdfjs.mjs",
-    "images": "node scripts/make-images.mjs"
+    "images": "node scripts/make-images.mjs",
+    "build:desktop": "STAYPDF_DESKTOP=1 npm run build",
+    "desktop": "tauri build --config desktop/tauri.conf.json",
+    "desktop:dev": "tauri dev --config desktop/tauri.conf.json"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
     "@fontsource/caveat": "^6.0.1",
     "@fontsource/schibsted-grotesk": "^6.0.1",
+    "@tauri-apps/api": "^2.13.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -36,6 +40,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

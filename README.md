@@ -16,6 +16,21 @@ and add or remove a password. Nothing is uploaded: there is no server, no accoun
 - **Private by construction.** A strict Content Security Policy (`connect-src 'self'`) and tests
   that fail if any request leaves the site.
 
+## Languages
+
+English, French, Spanish, German, Brazilian Portuguese, Japanese, Simplified Chinese and Korean.
+Each language has its own indexed pages (`/fr/`, `/ja/edit/`…). Some translations still await a
+native speaker's review: see `TRANSLATING.md`.
+
+## Without internet
+
+- **In the browser:** the home page offers to prepare every tool for offline use (about 11 MB,
+  once). Only StayPDF's own files are cached by the service worker; documents never are.
+- **On a Mac:** `StayPDF.dmg` from the [latest release](https://github.com/hNnicolas/staypdf/releases/latest)
+  is the same app packaged with [Tauri](https://tauri.app). It makes no network request: the window
+  can only show the app itself, and the only links it opens (in your browser) are this repository
+  and the website. It is not signed by Apple yet, so macOS asks for confirmation the first time.
+
 ## Run it
 
 ```bash
@@ -24,6 +39,7 @@ npm run dev        # http://localhost:5173
 npm run build      # static site in dist/
 npm test           # unit tests (Vitest), includes the WebAssembly engine
 npm run test:e2e   # end-to-end tests (Playwright, Chromium, Firefox, WebKit, mobile)
+npm run desktop -- --target universal-apple-darwin   # Mac app in desktop/target (needs Rust)
 ```
 
 The compiled engine is committed in `src/engine/pkg`. To rebuild it you need Rust with the

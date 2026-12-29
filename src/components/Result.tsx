@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatSize } from '../i18n';
 import { download } from '../lib/download';
 import { TOOLS, type ToolId } from '../routes';
@@ -20,6 +20,7 @@ export function Result({
 }) {
   const { t, locale, setFile, go } = useApp();
   const heading = useRef<HTMLHeadingElement>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saved' | 'failed'>('idle');
   useEffect(() => heading.current?.focus(), []);
   return (
     <section className="panel result" aria-labelledby="result-title">
@@ -36,10 +37,19 @@ export function Result({
       <button
         type="button"
         className="button button-primary button-big"
-        onClick={() => download(file.bytes, file.name)}
+        onClick={() => {
+          setSaveState('idle');
+          download(file.bytes, file.name)
+            .then((result) => setSaveState(result === 'saved' ? 'saved' : 'idle'))
+            .catch(() => setSaveState('failed'));
+        }}
       >
         {t('result.download', { name: file.name })}
       </button>
+      <p role="status" className={saveState === 'failed' ? 'save-status save-failed' : 'save-status'}>
+        {saveState === 'saved' && t('desktop.saved')}
+        {saveState === 'failed' && t(__DESKTOP__ ? 'desktop.saveFailed' : 'error.generic')}
+      </p>
       <h3>{t('result.continue')}</h3>
       <ul className="chips">
         {TOOLS.filter((id) => id !== tool && id !== 'merge').map((id) => (

@@ -1,4 +1,4 @@
-// Renders the PWA icons and the social sharing image from SVG with Playwright.
+// Renders the PWA icons, the Mac app icon and the social sharing image from SVG with Playwright.
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -8,14 +8,14 @@ const font = `data:font/woff2;base64,${readFileSync(new URL('../node_modules/@fo
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-async function shot(html, width, height, file) {
+async function shot(html, width, height, file, transparent = false) {
   await page.setViewportSize({ width, height });
   await page.setContent(`<style>@font-face{font-family:S;src:url(${font})}html,body{margin:0}</style>${html}`);
   await page.evaluate(async () => {
     await document.fonts.load('40px S');
     await document.fonts.ready;
   });
-  await page.screenshot({ path: new URL(file, root).pathname, omitBackground: false });
+  await page.screenshot({ path: new URL(file, root).pathname, omitBackground: transparent });
 }
 const icon = (size, pad) =>
   `<div style="width:${size}px;height:${size}px;background:#26307f;display:grid;place-items:center"><div style="width:${size - pad * 2}px;height:${size - pad * 2}px">${favicon.replace('<svg ', '<svg width="100%" height="100%" ')}</div></div>`;
@@ -31,5 +31,13 @@ await shot(
   1200,
   630,
   'og.png',
+);
+// macOS app icon: the rounded square sits on Apple's 824/1024 grid with a transparent margin.
+await shot(
+  `<div style="width:1024px;height:1024px;display:grid;place-items:center"><div style="width:824px;height:824px;border-radius:185px;overflow:hidden">${icon(824, 30)}</div></div>`,
+  1024,
+  1024,
+  '../desktop/app-icon.png',
+  true,
 );
 await browser.close();

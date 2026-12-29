@@ -4,7 +4,18 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'engine', 'src/engine/pkg', 'public/pdfjs', 'test-results', 'playwright-report'] },
+  {
+    ignores: [
+      'dist',
+      'engine',
+      'src/engine/pkg',
+      'public/pdfjs',
+      'test-results',
+      'playwright-report',
+      'desktop/target',
+      'desktop/gen',
+    ],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
