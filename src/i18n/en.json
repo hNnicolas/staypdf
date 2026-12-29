@@ -184,7 +184,7 @@
   "sign.suffix": "signed",
   "sign.download": "Download the signed PDF",
   "compress.title": "Make this PDF lighter",
-  "compress.now": "It is {size} now.",
+  "compress.now": "It weighs {size}.",
   "compress.level": "What matters most?",
   "compress.best": "Best quality",
   "compress.bestHelp": "Pictures stay sharp, even when printed.",

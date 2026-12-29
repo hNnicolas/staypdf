@@ -1098,6 +1098,13 @@ fieldset {
   background: var(--bg);
 }
 
+/* On a phone it would hide the page. */
+@media (max-width: 47.99rem) {
+  .toolbar {
+    position: static;
+  }
+}
+
 .toolbar [role='status'] {
   flex: 1 1 10rem;
   padding-inline: 0.5rem;
@@ -1320,8 +1327,19 @@ fieldset {
   gap: 1rem;
 }
 
+.wrap > .prose {
+  padding-top: 1.5rem;
+}
+
+.prose section,
+.prose nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
 .prose h2 {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .prose h3 {

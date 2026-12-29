@@ -1,0 +1,30 @@
+# Decisions
+
+**Vite, not a server framework.** The site has no server code. Pages are rendered once during the
+build, and any static host can serve them.
+
+**Several PDF libraries.** Each does one thing well: pdf.js displays, pdf-lib writes, qpdf decrypts and
+compresses without loss, the Rust engine corrects text and writes Word files. A single library doing
+all of it, such as MuPDF, is under the AGPL, which this project does not accept.
+
+**One worker per job.** It costs a few milliseconds to start, and in exchange memory is always freed
+and "Cancel" always works.
+
+**Photos become JPEG, drawings do not.** Compression re-encodes pictures that look like photos.
+Screenshots and drawings with few colours stay lossless. Formats that browsers cannot decode, such as
+CMYK, are left alone and reported.
+
+**Word with the same look by default.** Text boxes keep the page as it was, and the number of pages.
+Plain paragraphs are easier to rewrite but can double the number of pages, so they are a choice.
+
+**No font download.** The engine could fetch a missing font from a font service. That would tell a
+third party which font a document uses, so StayPDF uses a similar font and says so.
+
+**The scan has no character recognition.** Good recognition needs large files per language. Rather than
+a poor result, the interface says that the text cannot be selected.
+
+**Cropping sets the visible area.** It is reversible and never damages a page. As the hidden part stays
+in the file, the interface says not to use it for private information.
+
+**Phones use their own camera app.** It focuses better and gives sharper pictures than a video image
+in a page.

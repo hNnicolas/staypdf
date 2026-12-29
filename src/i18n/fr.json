@@ -184,7 +184,7 @@
   "sign.suffix": "signe",
   "sign.download": "Télécharger le PDF signé",
   "compress.title": "Alléger ce PDF",
-  "compress.now": "Il pèse {size} aujourd’hui.",
+  "compress.now": "Il pèse {size}.",
   "compress.level": "Qu’est-ce qui compte le plus ?",
   "compress.best": "Qualité maximale",
   "compress.bestHelp": "Les images restent nettes, même imprimées.",

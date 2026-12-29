@@ -1,18 +1,29 @@
 # Third-party notices
 
-StayPDF is MIT licensed (see `LICENSE`). It includes or depends on:
+StayPDF is under MIT or Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`). It includes the following
+components. Their own licences apply to them.
 
-| Component                                                        | License           | Use                                                                                                                                 |
-| ---------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| PDF Edit engine by Makio (`engine/`)                             | MIT OR Apache-2.0 | Text correction in the original font. Changes listed in `engine/MODIFICATIONS.md`; its own notices in `engine/THIRD_PARTY_NOTICES`. |
-| hayro (vendored in `engine/vendor/hayro`)                        | MIT OR Apache-2.0 | PDF rendering inside the engine                                                                                                     |
-| @cantoo/pdf-lib                                                  | MIT               | Writing PDFs, encryption                                                                                                            |
-| pdf.js (pdfjs-dist)                                              | Apache-2.0        | Displaying PDFs; its CMaps and standard fonts are served from this site                                                             |
-| React, React DOM                                                 | MIT               | Interface                                                                                                                           |
-| Schibsted Grotesk, Caveat (Fontsource)                           | SIL OFL 1.1       | Interface and typed signature fonts, served from this site                                                                          |
-| Tauri, @tauri-apps/api, tauri-plugin-dialog, tauri-plugin-opener | MIT OR Apache-2.0 | Mac app only (`desktop/`): window, save dialog, opening allowlisted links. Their Rust dependencies are checked by `cargo deny`.     |
+## Shipped to users
 
-Development tools (Vite, TypeScript, ESLint, Prettier, Vitest, Playwright, axe-core under MPL-2.0,
-binaryen) are not shipped to users.
+| Component                                                            | Licence           | Use                                                                                                                                                                                  |
+| -------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PDF Edit engine, by Makio (`engine/`)                                | MIT OR Apache-2.0 | Text corrections and Word documents. Our changes: `engine/MODIFICATIONS.md`. Its notices, which cover pdf2docx, the Independent JPEG Group and others: `engine/THIRD_PARTY_NOTICES`. |
+| hayro (`engine/vendor/hayro`)                                        | MIT OR Apache-2.0 | Page images inside the engine. Includes CMap resources by Adobe and substitute fonts by Foxit (BSD-3-Clause).                                                                        |
+| [pdf.js](https://github.com/mozilla/pdf.js) (pdfjs-dist)             | Apache-2.0        | Page display. Its character maps (Adobe, BSD-3-Clause), Foxit fonts (BSD-3-Clause), Liberation fonts (OFL-1.1) and decoders are served with their licence files.                     |
+| [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib)          | MIT               | Writing PDFs. Uses fflate, culori, html-entities, node-html-better-parser (MIT) and tslib (0BSD).                                                                                    |
+| [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) | ISC               | WebAssembly build of qpdf.                                                                                                                                                           |
+| [qpdf](https://github.com/qpdf/qpdf), by Jay Berkenbilt              | Apache-2.0        | Decryption and lossless compression.                                                                                                                                                 |
+| zlib, by Jean-loup Gailly and Mark Adler, inside qpdf                | Zlib              | Compression.                                                                                                                                                                         |
+| libjpeg-turbo, inside qpdf                                           | IJG, BSD-3-Clause | JPEG support. This software is based in part on the work of the Independent JPEG Group.                                                                                              |
+| [React](https://react.dev), React DOM, scheduler                     | MIT               | Interface.                                                                                                                                                                           |
+| [Lucide](https://lucide.dev)                                         | ISC               | Icons. Some come from Feather, by Cole Bemis (MIT).                                                                                                                                  |
+| Schibsted Grotesk, Caveat (Fontsource)                               | OFL-1.1           | Interface font, and handwriting font of typed signatures.                                                                                                                            |
+
+## Development only
+
+Vite, TypeScript, ESLint, Prettier, Vitest, Playwright, axe-core (MPL-2.0) and binaryen are not shipped
+to users. `pnpm check:licenses` checks the licence of every package.
+
+## Names
 
 The PDF Edit name, icon, texts and images belong to Makio and are not used by StayPDF.

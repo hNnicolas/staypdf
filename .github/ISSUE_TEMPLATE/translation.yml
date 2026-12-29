@@ -1,0 +1,17 @@
+name: Translation
+description: Correct a text or offer a new language.
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Text to correct, and your suggestion
+      description: For a new language, see docs/translating.md and say if you would like to do it.
+    validations:
+      required: true

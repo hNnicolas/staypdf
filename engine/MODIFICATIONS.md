@@ -22,8 +22,9 @@ StayPDF changes, under the same licenses:
    were missing from the PDF's own fonts, so the interface can warn before saving.
 4. **New tests**: neighbours do not move after a removal, glued operators, unknown widths reported.
 5. **`crates/staypdf-wasm`** replaces `p2d-wasm`: a narrow API (`open`, `font_bytes`, `preview`,
-   `save`, `close`) with error codes instead of French messages. The `p2d-cli` and `p2d-wasm`
+   `save`, `convert`, `close`) with error codes instead of French messages. `convert` returns the
+   Word document with its number of words and pages, so the interface can tell when a PDF is a scan. The `p2d-cli` and `p2d-wasm`
    crates, the Mac app, the browser extension and the website are not included.
 
 The incremental update the engine writes still keeps the previous version of changed objects;
-StayPDF rewrites the whole file without unreachable objects afterwards (`src/lib/clean.ts`).
+StayPDF rewrites the whole file without unreachable objects afterwards (`rotateAndClean` in `src/lib/pdf/document.ts`).
