@@ -1,14 +1,18 @@
 //! Walks a page content stream with just enough graphics and text state to know where every text
 //! operator draws its first glyph and how many glyphs it draws, in the same order as the
-//! extraction pass, and rewrites the operators holding glyphs that must disappear so those glyphs
-//! are drawn in the invisible text mode. Rendering modes do not move glyphs, so every following
-//! glyph keeps its exact position without knowing any glyph width. Text inside a form XObject drawn
-//! once (also inside nested forms) is rewritten the same way, in a copy of the form for this page.
+//! extraction pass, and rewrites the operators holding glyphs that must disappear: their codes are
+//! removed from the content and replaced by a `TJ` displacement equal to their advance, computed
+//! from the font's own widths, so every following glyph keeps its exact position and the old text
+//! is gone from the file. A font whose widths cannot be known exactly is left alone (the caller
+//! then covers the text and reports it). Text inside a form XObject drawn once (also inside nested
+//! forms) is rewritten the same way, in a copy of the form for this page.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use hayro_interpret::hayro_syntax::object::dict::keys::{ENCODING, MATRIX, RESOURCES, SUBTYPE};
-use hayro_interpret::hayro_syntax::object::{Dict, Name, Stream};
+use hayro_interpret::hayro_syntax::object::dict::keys::{
+    BASE_FONT, DESCENDANT_FONTS, DW, ENCODING, FIRST_CHAR, FONT_DESC, FONT_MATRIX, MATRIX, MISSING_WIDTH, RESOURCES, SUBTYPE, W, WIDTHS,
+};
+use hayro_interpret::hayro_syntax::object::{Array, Dict, Name, Number, Object, Stream};
 use hayro_interpret::hayro_syntax::page::Resources;
 use kurbo::{Affine, Point};
 use p2d_ir::GlyphIr;
@@ -97,6 +101,123 @@ impl CodeLen {
                 out
             }
         }
+    }
+}
+
+/// Glyph widths of a font in thousandths of a text space unit, by character code.
+#[derive(Clone, Debug)]
+enum Widths {
+    Simple { first: u32, widths: Vec<f64>, missing: Option<f64> },
+    Cid { default: f64, map: BTreeMap<u32, f64> },
+}
+
+impl Widths {
+    /// Only fonts whose widths are exact: simple fonts with `/Widths` (Type 3 scaled by its
+    /// `/FontMatrix`), a few standard fonts, and `Identity-H` CID fonts (code = CID). Vertical
+    /// writing and other CMaps return `None`.
+    fn of_font(font: &Dict<'_>) -> Option<Widths> {
+        let subtype = font.get::<Name<'_>>(SUBTYPE)?;
+        match subtype.as_ref() {
+            b"Type3" => {
+                let m: Vec<f64> = font.get::<Array<'_>>(FONT_MATRIX)?.iter::<f64>().collect();
+                let [a, b, ..] = m.as_slice() else { return None };
+                if b.abs() > f64::EPSILON {
+                    return None;
+                }
+                let scale = a * 1000.0;
+                let widths = font.get::<Array<'_>>(WIDTHS)?.iter::<Number>().map(|n| n.as_f64() * scale).collect();
+                let first = font.get::<Number>(FIRST_CHAR).map_or(0, |n| n.as_i64().max(0) as u32);
+                Some(Widths::Simple { first, widths, missing: Some(0.0) })
+            }
+            b"Type0" => {
+                if font.get::<Name<'_>>(ENCODING)?.as_ref() != b"Identity-H" {
+                    return None;
+                }
+                let cid = font.get::<Array<'_>>(DESCENDANT_FONTS)?.iter::<Dict<'_>>().next()?;
+                let default = cid.get::<Number>(DW).map_or(1000.0, |n| n.as_f64());
+                let mut map = BTreeMap::new();
+                if let Some(w) = cid.get::<Array<'_>>(W) {
+                    let items: Vec<Object<'_>> = w.iter::<Object<'_>>().collect();
+                    let mut i = 0;
+                    while i < items.len() {
+                        let Object::Number(c) = &items[i] else { return None };
+                        let c = u32::try_from(c.as_i64()).ok()?;
+                        match items.get(i + 1)? {
+                            Object::Array(list) => {
+                                for (k, n) in list.iter::<Number>().enumerate() {
+                                    map.insert(c + k as u32, n.as_f64());
+                                }
+                                i += 2;
+                            }
+                            Object::Number(last) => {
+                                let Some(Object::Number(width)) = items.get(i + 2) else { return None };
+                                let last = u32::try_from(last.as_i64()).ok()?;
+                                if last < c || last - c > 0xFFFF {
+                                    return None;
+                                }
+                                for code in c..=last {
+                                    map.insert(code, width.as_f64());
+                                }
+                                i += 3;
+                            }
+                            _ => return None,
+                        }
+                    }
+                }
+                Some(Widths::Cid { default, map })
+            }
+            _ => {
+                let Some(widths) = font.get::<Array<'_>>(WIDTHS) else {
+                    return standard_widths(font);
+                };
+                let widths: Vec<f64> = widths.iter::<Number>().map(|n| n.as_f64()).collect();
+                let first = font.get::<Number>(FIRST_CHAR).map_or(0, |n| n.as_i64().max(0) as u32);
+                let missing = font
+                    .get::<Dict<'_>>(FONT_DESC)
+                    .and_then(|d| d.get::<Number>(MISSING_WIDTH))
+                    .map_or(0.0, |n| n.as_f64());
+                Some(Widths::Simple { first, widths, missing: Some(missing) })
+            }
+        }
+    }
+
+    fn get(&self, code: u32) -> Option<f64> {
+        match self {
+            Widths::Simple { first, widths, missing } => code
+                .checked_sub(*first)
+                .and_then(|i| widths.get(i as usize))
+                .copied()
+                .or(*missing),
+            Widths::Cid { default, map } => Some(map.get(&code).copied().unwrap_or(*default)),
+        }
+    }
+}
+
+/// Helvetica widths for codes 32 to 126 (Adobe AFM; identical in WinAnsi and Standard encoding
+/// except the quote at 39 and 96, which then differ by encoding and are left unknown).
+const HELVETICA_ASCII: [f64; 95] = [
+    278.0, 278.0, 355.0, 556.0, 556.0, 889.0, 667.0, -1.0, 333.0, 333.0, 389.0, 584.0, 278.0, 333.0, 278.0, 278.0,
+    556.0, 556.0, 556.0, 556.0, 556.0, 556.0, 556.0, 556.0, 556.0, 556.0, 278.0, 278.0, 584.0, 584.0, 584.0, 556.0,
+    1015.0, 667.0, 667.0, 722.0, 722.0, 667.0, 611.0, 778.0, 722.0, 278.0, 500.0, 667.0, 556.0, 833.0, 722.0, 778.0,
+    667.0, 778.0, 722.0, 667.0, 611.0, 722.0, 667.0, 944.0, 667.0, 667.0, 611.0, 278.0, 278.0, 278.0, 469.0, 556.0,
+    -1.0, 556.0, 556.0, 500.0, 556.0, 556.0, 278.0, 556.0, 556.0, 222.0, 222.0, 500.0, 222.0, 833.0, 556.0, 556.0,
+    556.0, 556.0, 333.0, 500.0, 278.0, 556.0, 500.0, 722.0, 500.0, 500.0, 500.0, 334.0, 260.0, 334.0, 584.0,
+];
+
+/// Widths of a standard font used without `/Widths`, for the faces whose metrics are known here:
+/// Helvetica (codes 32 to 126) and every Courier face (600 everywhere).
+fn standard_widths(font: &Dict<'_>) -> Option<Widths> {
+    let base = font.get::<Name<'_>>(BASE_FONT)?;
+    match base.as_ref() {
+        b"Helvetica" | b"Arial" | b"ArialMT" => Some(Widths::Simple {
+            first: 32,
+            widths: HELVETICA_ASCII.to_vec(),
+            missing: None,
+        }),
+        b"Courier" | b"Courier-Bold" | b"Courier-Oblique" | b"Courier-BoldOblique" | b"CourierNew" => {
+            Some(Widths::Simple { first: 0, widths: vec![600.0; 256], missing: None })
+        }
+        _ => None,
     }
 }
 
@@ -316,6 +437,9 @@ impl<'g> Walker<'g> {
             }
             if let (Some(buf), Some(rep)) = (out.as_deref_mut(), replacement) {
                 buf.extend_from_slice(&content[copied_to..op.range.start]);
+                // Content may join operators with no whitespace (`/F1 12 Tf[<..>]TJ`): keep the
+                // replacement from merging with the previous token.
+                buf.push(b' ');
                 buf.extend_from_slice(&rep);
                 copied_to = op.range.end;
             }
@@ -377,11 +501,8 @@ impl<'g> Walker<'g> {
         resources: &Resources<'_>,
         rewritable: bool,
     ) -> Option<Vec<u8>> {
-        let code_len = gs
-            .font
-            .as_ref()
-            .and_then(|n| resources.get_font(&Name::new_unescaped(n)))
-            .and_then(|f| CodeLen::of_font(&f));
+        let font = gs.font.as_ref().and_then(|n| resources.get_font(&Name::new_unescaped(n)));
+        let code_len = font.as_ref().and_then(CodeLen::of_font);
         let Some(code_len) = code_len else {
             // Unknown encoding: glyph counts cannot be trusted from here on.
             self.aligned = false;
@@ -432,27 +553,37 @@ impl<'g> Walker<'g> {
             return None;
         }
 
-        // Split every string at the boundaries between hidden and visible codes, emitting the
-        // hidden chunks between `Tr` switches. Spacing numbers stay with the chunk they follow.
-        let hidden_tr = if gs.tr >= 4 { 7 } else { 3 };
+        // Removing glyphs needs their exact advance; a clipping text mode or an unknown width
+        // leaves the operator alone so the caller covers the text instead.
+        let widths = font.as_ref().and_then(Widths::of_font);
+        let (Some(widths), true) = (widths, gs.tr < 4 && gs.font_size.abs() > f64::EPSILON) else {
+            return None;
+        };
+        let spacing = |code: &[u8]| {
+            let word = if code == b" " { gs.tw } else { 0.0 };
+            (gs.tc + word) * 1000.0 / gs.font_size
+        };
+
+        // Split every string at the boundaries between hidden and visible codes. A hidden chunk
+        // becomes one `TJ` number moving the pen by the same amount its glyphs did, so nothing of
+        // the old text stays in the content. Spacing numbers stay with the chunk they follow.
         let mut out = Vec::new();
         let mut chunk: Vec<u8> = Vec::new();
+        let mut shift = 0.0f64;
         let mut chunk_hidden = false;
         let mut chunk_has_glyph = false;
-        let flush = |out: &mut Vec<u8>, chunk: &mut Vec<u8>, hidden: bool, has_glyph: bool| {
-            if chunk.is_empty() {
-                return;
-            }
+        let flush = |out: &mut Vec<u8>, chunk: &mut Vec<u8>, shift: &mut f64, hidden: bool, has_glyph: bool| {
             if hidden && has_glyph {
-                out.extend_from_slice(format!("{hidden_tr} Tr [").as_bytes());
-                out.extend_from_slice(chunk);
-                out.extend_from_slice(format!("] TJ {} Tr ", gs.tr).as_bytes());
-            } else {
+                if shift.abs() > 1e-9 {
+                    out.extend_from_slice(format!("[{}] TJ ", fmt_num(*shift)).as_bytes());
+                }
+            } else if !chunk.is_empty() {
                 out.push(b'[');
                 out.extend_from_slice(chunk);
                 out.extend_from_slice(b"] TJ ");
             }
             chunk.clear();
+            *shift = 0.0;
         };
         let mut code_idx = 0usize;
         for (item, lens) in items.iter().zip(&codes) {
@@ -467,10 +598,18 @@ impl<'g> Walker<'g> {
                                 write_hex_string(&run, &mut chunk);
                                 run.clear();
                             }
-                            flush(&mut out, &mut chunk, chunk_hidden, true);
+                            flush(&mut out, &mut chunk, &mut shift, chunk_hidden, true);
                         }
                         chunk_hidden = hidden;
-                        run.extend_from_slice(&bytes[pos..(pos + len).min(bytes.len())]);
+                        let code = &bytes[pos.min(bytes.len())..(pos + len).min(bytes.len())];
+                        if hidden {
+                            let value = code.iter().fold(0u32, |acc, &b| (acc << 8) | b as u32);
+                            // An unknown width would move the rest of the line: leave it to the cover.
+                            let w = widths.get(value).filter(|w| *w >= 0.0)?;
+                            shift -= w + spacing(code);
+                        } else {
+                            run.extend_from_slice(code);
+                        }
                         chunk_has_glyph = true;
                         pos += len;
                         code_idx += 1;
@@ -481,13 +620,17 @@ impl<'g> Walker<'g> {
                     }
                 }
                 Value::Number(n) => {
-                    chunk.extend_from_slice(fmt_num(*n).as_bytes());
-                    chunk.push(b' ');
+                    if chunk_hidden && chunk_has_glyph {
+                        shift += *n;
+                    } else {
+                        chunk.extend_from_slice(fmt_num(*n).as_bytes());
+                        chunk.push(b' ');
+                    }
                 }
                 _ => {}
             }
         }
-        flush(&mut out, &mut chunk, chunk_hidden, chunk_has_glyph);
+        flush(&mut out, &mut chunk, &mut shift, chunk_hidden, chunk_has_glyph);
         let code_bytes: Vec<&[u8]> = items
             .iter()
             .zip(&codes)

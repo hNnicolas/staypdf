@@ -409,6 +409,18 @@ pub struct SavedEdits {
     pub covered: usize,
     /// How far the new text of the edited lines reaches across their page.
     pub reach: Vec<LineReach>,
+    /// Edited lines whose old text was covered rather than removed, or whose new text needed
+    /// characters the PDF's fonts lack.
+    pub lines: Vec<LineOutcome>,
+}
+
+/// What saving did to one edited line.
+#[derive(Debug, Clone, Serialize)]
+pub struct LineOutcome {
+    pub page_index: usize,
+    pub line_id: usize,
+    pub covered: bool,
+    pub substituted: String,
 }
 
 /// Left and right edge of an edited line's new text, in visual points.
@@ -543,6 +555,17 @@ pub fn save_line_edits(pdf: &EditablePdf, edits: &[LineEdit]) -> Result<SavedEdi
         }
     }
     let outcome = apply_text_edits(&pdf.pdf_bytes, &pdf.doc, &text_edits)?;
+    let lines = edited_lines
+        .iter()
+        .enumerate()
+        .map(|(i, &(page_index, line_id))| LineOutcome {
+            page_index,
+            line_id,
+            covered: outcome.covered.get(i).copied().unwrap_or(false),
+            substituted: outcome.substituted.get(i).cloned().unwrap_or_default(),
+        })
+        .filter(|l| l.covered || !l.substituted.is_empty())
+        .collect();
     let reach = edited_lines
         .into_iter()
         .zip(outcome.extents)
@@ -550,7 +573,12 @@ pub fn save_line_edits(pdf: &EditablePdf, edits: &[LineEdit]) -> Result<SavedEdi
             extent.map(|(x0, x1)| LineReach { page_index, line_id, x0, x1 })
         })
         .collect();
-    Ok(SavedEdits { pdf: outcome.pdf, covered: outcome.covered_edits, reach })
+    Ok(SavedEdits {
+        pdf: outcome.pdf,
+        covered: outcome.covered_edits,
+        reach,
+        lines,
+    })
 }
 
 /// Inspect a PDF quickly (used by the Gmail content script / worker to detect AcroForms or password prompts).

@@ -232,6 +232,11 @@ pub struct EditOutcome {
     /// For each edit, in order, how far its new text reaches across the page: left and right edge
     /// in visual points, when every advance is known.
     pub extents: Vec<Option<(f32, f32)>>,
+    /// For each edit, in order, the characters of its new text the PDF's own fonts lack, set in
+    /// another font instead.
+    pub substituted: Vec<String>,
+    /// For each edit, in order, whether its old text was covered rather than removed.
+    pub covered: Vec<bool>,
 }
 
 /// Apply `edits` to `pdf_bytes`. `doc` must be the extraction of the same bytes (its glyph indices
@@ -246,6 +251,8 @@ pub fn apply_text_edits(pdf_bytes: &[u8], doc: &DocIr, edits: &[TextEdit]) -> Re
             pdf: pdf_bytes.to_vec(),
             covered_edits: 0,
             extents: Vec::new(),
+            substituted: Vec::new(),
+            covered: Vec::new(),
         });
     }
     let pdf = Pdf::new(pdf_bytes.to_vec()).map_err(|e| EditError::Corrupt(format!("{e:?}")))?;
@@ -271,6 +278,8 @@ pub fn apply_text_edits(pdf_bytes: &[u8], doc: &DocIr, edits: &[TextEdit]) -> Re
 
     let mut covered_edits = 0;
     let mut extents = vec![None; edits.len()];
+    let mut substituted = vec![String::new(); edits.len()];
+    let mut covered = vec![false; edits.len()];
     let page_indices: BTreeSet<usize> = edits.iter().map(|e| e.page_index).collect();
     for page_index in page_indices {
         let page = pages.get(page_index).ok_or(EditError::PageOutOfRange(page_index))?;
@@ -311,6 +320,7 @@ pub fn apply_text_edits(pdf_bytes: &[u8], doc: &DocIr, edits: &[TextEdit]) -> Re
             let removed = e.glyph_indices.iter().all(removed_glyph);
             if !removed {
                 covered_edits += 1;
+                covered[edit_index] = true;
                 let b = e.cover_bbox;
                 let r = to_user.transform_rect_bbox(Rect::new(b.x0 as f64, b.y0 as f64, b.x1 as f64, b.y1 as f64));
                 stream.extend_from_slice(
@@ -364,7 +374,7 @@ pub fn apply_text_edits(pdf_bytes: &[u8], doc: &DocIr, edits: &[TextEdit]) -> Re
                     shared: &mut shared,
                     standard: &mut standard,
                 };
-                runs.extend(typeset(piece, &owns, &mut update, fonts));
+                runs.extend(typeset(piece, &owns, &mut update, fonts, &mut substituted[edit_index]));
             }
             if runs.is_empty() {
                 continue;
@@ -476,6 +486,8 @@ pub fn apply_text_edits(pdf_bytes: &[u8], doc: &DocIr, edits: &[TextEdit]) -> Re
         pdf: update.finish(),
         covered_edits,
         extents,
+        substituted,
+        covered,
     })
 }
 
@@ -508,7 +520,13 @@ impl Fonts<'_> {
 /// Split a piece of the new text into runs of one font each: the PDF's own fonts (`owns`, in
 /// turn) for the characters they have, the installed fallback for the others (or for all of them
 /// when it is the same family), and a standard font for whatever is left.
-fn typeset(e: &TextPiece, owns: &[OwnFont<'_, '_>], update: &mut IncrementalUpdate<'_>, fonts: Fonts<'_>) -> Vec<Run> {
+fn typeset(
+    e: &TextPiece,
+    owns: &[OwnFont<'_, '_>],
+    update: &mut IncrementalUpdate<'_>,
+    fonts: Fonts<'_>,
+    substituted: &mut String,
+) -> Vec<Run> {
     const UPRIGHT: [f64; 4] = [1.0, 0.0, 0.0, -1.0];
     let mut fonts = fonts;
     let chars: Vec<char> = e.text.chars().collect();
@@ -534,6 +552,13 @@ fn typeset(e: &TextPiece, owns: &[OwnFont<'_, '_>], update: &mut IncrementalUpda
             _ => Source::Standard,
         })
         .collect();
+    substituted.extend(
+        chars
+            .iter()
+            .zip(&sources)
+            .filter(|(c, s)| !c.is_whitespace() && !matches!(s, Source::Own(_)))
+            .map(|(c, _)| *c),
+    );
 
     // Each of the PDF's fonts, derived once for all the characters it draws; they take its codes
     // in order.
@@ -955,10 +980,15 @@ mod tests {
             .iter()
             .filter(|g| g.render_mode == p2d_ir::RenderMode::Invisible)
             .count();
-        assert_eq!(
-            hidden,
-            "Total : 42,00 EUR".len(),
-            "old glyphs stay in place but invisible"
+        assert_eq!(hidden, 0, "old glyphs are removed, not hidden");
+        let all_text: String = edited.pages[0].glyphs.iter().map(|g| g.unicode.as_str()).collect();
+        assert!(!all_text.contains("42,00"), "old text must be gone: {all_text}");
+        assert!(
+            (edited.pages[0].glyphs.iter().find(|g| g.unicode == "M").unwrap().bbox.x0
+                - doc.pages[0].glyphs.iter().find(|g| g.unicode == "M").unwrap().bbox.x0)
+                .abs()
+                < 0.01,
+            "the other line does not move"
         );
     }
 
@@ -1283,5 +1313,75 @@ mod tests {
         assert!((glyphs[1].bbox.x0 - 78.0).abs() < 0.01, "drawn with the Type 3 widths");
         let added = String::from_utf8_lossy(&outcome.pdf[original.len()..]).to_string();
         assert!(added.contains("/Subtype /Type3") && !added.contains("/BaseFont /Helvetica"));
+    }
+
+    /// Decoded content of the first page as the file now draws it.
+    fn page_content(bytes: &[u8]) -> Vec<u8> {
+        let pdf = Pdf::new(bytes.to_vec()).unwrap();
+        pdf.pages()[0].page_stream().unwrap_or(&[]).to_vec()
+    }
+
+    /// Fails when `text` appears in `content` as a literal or a hex string, in either case.
+    fn assert_absent(content: &[u8], text: &str) {
+        let hex: String = text.bytes().map(|b| format!("{b:02x}")).collect();
+        let haystack = String::from_utf8_lossy(content).to_lowercase();
+        let compact: String = haystack.chars().filter(|c| !c.is_whitespace()).collect();
+        assert!(!haystack.contains(&text.to_lowercase()), "{text:?} still in the content");
+        assert!(!compact.contains(&hex), "{text:?} still in the content as hex");
+    }
+
+    #[test]
+    fn test_removed_glyphs_leave_their_neighbours_in_place() {
+        let original = one_page(
+            "<< /Font << /F1 5 0 R >> >>",
+            "BT /F1 12 Tf 72 700 Td [(Left) -20000 (Right)] TJ ET",
+            vec![obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")],
+        );
+        let doc = extract(&original);
+        let baseline = doc.pages[0].glyphs[0].baseline_y;
+        let right_x = visible_glyphs(&doc, baseline).iter().find(|g| g.unicode == "R").unwrap().bbox.x0;
+        let mut edit = edit_line(&doc, baseline, "Gone");
+        edit.glyph_indices.truncate(4);
+        let outcome = apply_text_edits(&original, &doc, &[edit]).unwrap();
+        assert_eq!(outcome.covered_edits, 0);
+        assert_absent(&page_content(&outcome.pdf), "Left");
+        let edited = extract(&outcome.pdf);
+        let after = visible_glyphs(&edited, baseline);
+        let moved = after.iter().find(|g| g.unicode == "R").unwrap().bbox.x0;
+        assert!((moved - right_x).abs() < 0.01, "Right moved from {right_x} to {moved}");
+        assert!(after.iter().all(|g| g.render_mode != p2d_ir::RenderMode::Invisible));
+    }
+
+    #[test]
+    fn test_operators_without_whitespace_are_rewritten() {
+        // LibreOffice writes `Tf[<..>]TJ` with no space between operators.
+        let original = one_page(
+            "<< /Font << /F1 5 0 R >> >>",
+            "BT\n72 700 Td /F1 12 Tf[<48656c6c6f>-100<20576f726c64>]TJ\nET",
+            vec![obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")],
+        );
+        let doc = extract(&original);
+        let baseline = doc.pages[0].glyphs[0].baseline_y;
+        let outcome = apply_text_edits(&original, &doc, &[edit_line(&doc, baseline, "Howdy World")]).unwrap();
+        assert_eq!(outcome.covered_edits, 0);
+        let content = page_content(&outcome.pdf);
+        assert!(!String::from_utf8_lossy(&content).contains("Tf3"), "operators merged");
+        assert_absent(&content, "Hello");
+        let text: String = visible_glyphs(&extract(&outcome.pdf), baseline).iter().map(|g| g.unicode.as_str()).collect();
+        assert_eq!(text, "Howdy World");
+    }
+
+    #[test]
+    fn test_unknown_widths_are_covered_and_reported() {
+        // Times-Roman has no /Widths and no built-in metrics here: covered, never silently kept.
+        let original = one_page(
+            "<< /Font << /F1 5 0 R >> >>",
+            "BT /F1 12 Tf 72 700 Td (Secret) Tj ET",
+            vec![obj("<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>")],
+        );
+        let doc = extract(&original);
+        let baseline = doc.pages[0].glyphs[0].baseline_y;
+        let outcome = apply_text_edits(&original, &doc, &[edit_line(&doc, baseline, "Public")]).unwrap();
+        assert_eq!(outcome.covered, vec![true]);
     }
 }
