@@ -182,7 +182,6 @@
   "protect.unlockStart": "비밀번호 해제",
   "footer.privacy": "업로드 없음, 추적 없음, 쿠키 없음.",
   "footer.source": "소스 코드",
-  "footer.credit": "글자 수정 엔진은 Makio의 PDF Edit에서 가져왔습니다 (MIT 또는 Apache-2.0).",
   "footer.licenses": "라이선스",
   "app.noscript": "StayPDF가 기기에서 파일을 처리하려면 JavaScript가 필요합니다.",
   "app.languageCurrent": "언어: {name}",

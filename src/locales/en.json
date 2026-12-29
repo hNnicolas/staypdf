@@ -182,7 +182,6 @@
   "protect.unlockStart": "Remove the password",
   "footer.privacy": "No upload, no tracking, no cookies.",
   "footer.source": "Source code",
-  "footer.credit": "The text correction engine comes from PDF Edit by Makio (MIT or Apache-2.0).",
   "footer.licenses": "Licenses",
   "app.noscript": "StayPDF needs JavaScript to work on your files, on your device.",
   "app.languageCurrent": "Language: {name}",

@@ -182,7 +182,6 @@
   "protect.unlockStart": "Remover a senha",
   "footer.privacy": "Sem envio, sem rastreamento, sem cookies.",
   "footer.source": "Código-fonte",
-  "footer.credit": "O motor de correção de texto vem do PDF Edit, de Makio (MIT ou Apache-2.0).",
   "footer.licenses": "Licenças",
   "app.noscript": "O StayPDF precisa de JavaScript para trabalhar com seus arquivos, no seu aparelho.",
   "app.languageCurrent": "Idioma: {name}",

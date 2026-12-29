@@ -16,9 +16,9 @@ anywhere. A student in Lagos with an old Android phone matters as much as an off
 - **Never bypass an unknown password.** We only remove a protection whose password is given.
 - **Licenses.** The project is MIT. Dependencies must be MIT, BSD, ISC, Apache-2.0 or MPL-2.0
   (OFL for fonts). No GPL or AGPL (this rules out MuPDF.js and Ghostscript). Check before adding.
-- **PDF Edit.** The engine comes from PDF Edit by Makio (MIT or Apache-2.0): keep its license
-  files, copyright and notices, and list changes in `engine/MODIFICATIONS.md`. Its name, icon,
-  texts and images are reserved.
+- **Third-party engine.** `engine/` is third-party code (MIT or Apache-2.0): keep its license
+  files, copyright and notices, and list changes in `engine/MODIFICATIONS.md`. Its original name,
+  icon, texts and images are reserved.
 - **Accessible.** WCAG 2.2 AA: keyboard, screen readers, contrast, 44 px targets,
   `prefers-reduced-motion`. axe runs in the end-to-end tests.
 

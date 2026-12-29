@@ -127,7 +127,6 @@ export function App() {
             {t('footer.licenses')}
           </a>
         </p>
-        <p className="foot-credit">{t('footer.credit')}</p>
       </footer>
     </AppContext.Provider>
   );

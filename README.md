@@ -106,9 +106,7 @@ next, and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 Made by **Nicolas Huang** ([@hNnicolas](https://github.com/hNnicolas)).
 
-## Credits and license
+## License
 
-[MIT](LICENSE). The text correction engine is based on
-[PDF Edit](https://github.com/Makio64/pdf-edit) by Makio (MIT or Apache-2.0). Our changes are listed
-in [`engine/MODIFICATIONS.md`](engine/MODIFICATIONS.md), and every dependency is credited in
+[MIT](LICENSE). Third-party components and their licenses are listed in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

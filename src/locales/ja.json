@@ -182,7 +182,6 @@
   "protect.unlockStart": "パスワードを外す",
   "footer.privacy": "アップロードなし、追跡なし、Cookieなし。",
   "footer.source": "ソースコード",
-  "footer.credit": "文字修正エンジンは Makio 氏の PDF Edit に基づいています（MIT または Apache-2.0）。",
   "footer.licenses": "ライセンス",
   "app.noscript": "StayPDF は、端末の中でファイルを扱うために JavaScript が必要です。",
   "app.languageCurrent": "言語：{name}",

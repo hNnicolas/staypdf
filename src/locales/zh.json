@@ -182,7 +182,6 @@
   "protect.unlockStart": "删除密码",
   "footer.privacy": "不上传，不追踪，不使用 Cookie。",
   "footer.source": "源代码",
-  "footer.credit": "文字修改引擎来自 Makio 的 PDF Edit（MIT 或 Apache-2.0）。",
   "footer.licenses": "许可证",
   "app.noscript": "StayPDF 需要 JavaScript 才能在你的设备上处理文件。",
   "app.languageCurrent": "语言：{name}",
