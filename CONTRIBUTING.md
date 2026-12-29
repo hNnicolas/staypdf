@@ -15,7 +15,8 @@ computer.
 - **Never guess a password.** Only a password given by the person is used.
 - **Licences.** MIT, Apache-2.0, BSD, ISC, Zlib and OFL are accepted, GPL and AGPL are not.
   `pnpm check:licenses` checks it, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists what is
-  shipped. PDF Edit's name, icon, texts and images are reserved: only its engine is reused.
+  shipped. `engine/` is third-party code: keep its licence files and notices, and list changes in
+  `engine/MODIFICATIONS.md`. Its original name, icon, texts and images are reserved.
 - **Usable by everyone.** WCAG 2.2 AA, keyboard and screen readers, 44 px targets, and screens from
   320 px wide.
 

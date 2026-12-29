@@ -82,9 +82,8 @@ a production build on Vercel, stops while one remains.
 
 React, TypeScript and Vite produce one complete HTML page per address. PDFs are read and written in
 Web Workers by [pdf.js](https://mozilla.github.io/pdf.js/),
-[pdf-lib](https://github.com/cantoo-scribe/pdf-lib), [qpdf](https://qpdf.org) and a Rust engine based
-on [PDF Edit](https://github.com/Makio64/pdf-edit). See [the architecture](docs/architecture.md) and
-[the decisions behind it](docs/decisions.md).
+[pdf-lib](https://github.com/cantoo-scribe/pdf-lib), [qpdf](https://qpdf.org) and a Rust engine.
+See [the architecture](docs/architecture.md) and [the decisions behind it](docs/decisions.md).
 
 ## Help
 
@@ -96,7 +95,7 @@ Made by **Nicolas Huang** ([@hNnicolas](https://github.com/hNnicolas)).
 
 ## License
 
-[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), as you prefer. The text engine comes from
-[PDF Edit](https://github.com/Makio64/pdf-edit) by Makio, under the same licences;
-[our changes are listed](engine/MODIFICATIONS.md). Other components are credited in
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), as you prefer.
+
+Third-party components and their licences are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
