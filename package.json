@@ -4,6 +4,18 @@
   "private": true,
   "description": "Free, open source PDF editor that runs entirely in your browser. Your PDFs stay with you.",
   "license": "MIT",
+  "author": {
+    "name": "Nicolas Huang",
+    "url": "https://github.com/hNnicolas"
+  },
+  "homepage": "https://staypdf.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hNnicolas/staypdf.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hNnicolas/staypdf/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

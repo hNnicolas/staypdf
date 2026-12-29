@@ -8,6 +8,36 @@ export function close() {
 }
 
 /**
+ * Converts a PDF (already decrypted by the caller) to `.docx`. `layout` is `"exact"` (text boxes at
+ * their place) or `"flow"` (plain paragraphs). Same framing as `save`: length, `{ words, pages }`, file.
+ * @param {Uint8Array} pdf_bytes
+ * @param {string} layout
+ * @returns {Uint8Array}
+ */
+export function convert(pdf_bytes, layout) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(pdf_bytes, wasm.__wbindgen_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(layout, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+        const len1 = WASM_VECTOR_LEN;
+        wasm.convert(retptr, ptr0, len0, ptr1, len1);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        if (r3) {
+            throw takeObject(r2);
+        }
+        var v3 = getArrayU8FromWasm0(r0, r1).slice();
+        wasm.__wbindgen_export3(r0, r1 * 1, 1);
+        return v3;
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * The embedded font `index` as an OpenType file the browser can load, if it can be rebuilt.
  * @param {number} index
  * @returns {Uint8Array | undefined}
@@ -21,7 +51,7 @@ export function font_bytes(index) {
         let v1;
         if (r0 !== 0) {
             v1 = getArrayU8FromWasm0(r0, r1).slice();
-            wasm.__wbindgen_export(r0, r1 * 1, 1);
+            wasm.__wbindgen_export3(r0, r1 * 1, 1);
         }
         return v1;
     } finally {
@@ -39,7 +69,7 @@ export function open(pdf_bytes) {
     let deferred2_1;
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray8ToWasm0(pdf_bytes, wasm.__wbindgen_export2);
+        const ptr0 = passArray8ToWasm0(pdf_bytes, wasm.__wbindgen_export);
         const len0 = WASM_VECTOR_LEN;
         wasm.open(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
@@ -49,7 +79,7 @@ export function open(pdf_bytes) {
         return getStringFromWasm0(r0, r1);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
-        wasm.__wbindgen_export(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
     }
 }
 
@@ -63,7 +93,7 @@ export function open(pdf_bytes) {
 export function preview(page_index, edits_json, dpi) {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(edits_json, wasm.__wbindgen_export2, wasm.__wbindgen_export3);
+        const ptr0 = passStringToWasm0(edits_json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.preview(retptr, page_index, ptr0, len0, dpi);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
@@ -74,7 +104,7 @@ export function preview(page_index, edits_json, dpi) {
             throw takeObject(r2);
         }
         var v2 = getArrayU8FromWasm0(r0, r1).slice();
-        wasm.__wbindgen_export(r0, r1 * 1, 1);
+        wasm.__wbindgen_export3(r0, r1 * 1, 1);
         return v2;
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
@@ -90,7 +120,7 @@ export function preview(page_index, edits_json, dpi) {
 export function save(edits_json) {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passStringToWasm0(edits_json, wasm.__wbindgen_export2, wasm.__wbindgen_export3);
+        const ptr0 = passStringToWasm0(edits_json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.save(retptr, ptr0, len0);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
@@ -101,7 +131,7 @@ export function save(edits_json) {
             throw takeObject(r2);
         }
         var v2 = getArrayU8FromWasm0(r0, r1).slice();
-        wasm.__wbindgen_export(r0, r1 * 1, 1);
+        wasm.__wbindgen_export3(r0, r1 * 1, 1);
         return v2;
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);

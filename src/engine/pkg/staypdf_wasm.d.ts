@@ -7,6 +7,12 @@
 export function close(): void;
 
 /**
+ * Converts a PDF (already decrypted by the caller) to `.docx`. `layout` is `"exact"` (text boxes at
+ * their place) or `"flow"` (plain paragraphs). Same framing as `save`: length, `{ words, pages }`, file.
+ */
+export function convert(pdf_bytes: Uint8Array, layout: string): Uint8Array;
+
+/**
  * The embedded font `index` as an OpenType file the browser can load, if it can be rebuilt.
  */
 export function font_bytes(index: number): Uint8Array | undefined;
@@ -32,14 +38,15 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly close: () => void;
+    readonly convert: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly font_bytes: (a: number, b: number) => void;
     readonly open: (a: number, b: number, c: number) => void;
     readonly preview: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly save: (a: number, b: number, c: number) => void;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_export2: (a: number, b: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export: (a: number, b: number) => number;
+    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;
