@@ -6,8 +6,8 @@ export const site = {
   name: 'StayPDF',
   url: 'https://staypdf.vercel.app',
   repository: 'https://github.com/hNnicolas/staypdf',
-  publisher: '[PUBLISHER_NAME]',
-  contactEmail: '[CONTACT_EMAIL]',
+  publisher: 'Nicolas Huang',
+  contactEmail: 'huang.nicolas1506@gmail.com',
   host: {
     name: 'Vercel Inc.',
     address: '440 N Barranca Ave #4133, Covina, CA 91723, USA',
