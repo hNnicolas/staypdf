@@ -254,6 +254,7 @@
   "scan.closeCamera": "Close the camera",
   "scan.cameraRefused": "The browser is not allowed to use the camera. Allow it in the address bar or in your settings, or choose photos you already have.",
   "scan.cameraMissing": "No camera was found on this device. Choose photos you already have.",
+  "scan.cameraInsecure": "The browser blocks the camera because this address is not secure (https). Choose photos you already have.",
   "scan.cameraBusy": "The camera did not start. Close other programs that use it and try again, or choose photos you already have.",
   "scan.badPicture": "This picture could not be read. Choose a JPG or PNG. On an iPhone, HEIC photos may need to be saved as JPG first.",
   "scan.opening": "Looking for the paper…",

@@ -16,9 +16,13 @@ export function Camera({ onPicture, onClose }: { onPicture: (picture: Blob) => v
   const { t } = useApp();
   const video = useRef<HTMLVideoElement>(null);
   const shutter = useRef<HTMLButtonElement>(null);
-  const [state, setState] = useState<'starting' | 'ready' | Key>('starting');
+  const [state, setState] = useState<'starting' | 'ready' | Key>(() =>
+    // Browsers only expose the camera on https and localhost.
+    'mediaDevices' in navigator ? 'starting' : 'scan.cameraInsecure',
+  );
 
   useEffect(() => {
+    if (!('mediaDevices' in navigator)) return;
     let alive = true;
     let stream: MediaStream | undefined;
     const stop = () => stream?.getTracks().forEach((track) => track.stop());

@@ -103,3 +103,15 @@ test('scan: without a camera, photos are proposed', async ({ page, isMobile }) =
   await page.getByRole('button', { name: 'Use the camera' }).click();
   await expect(page.getByRole('alert')).toContainText('No camera was found');
 });
+
+test('scan: an address without https explains why the camera is blocked', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones use their own camera');
+  await page.addInitScript(() => {
+    delete (Navigator.prototype as { mediaDevices?: MediaDevices }).mediaDevices;
+  });
+  await page.goto('/en/scan/');
+  await page.getByRole('button', { name: 'Use the camera' }).click();
+  await expect(page.getByRole('alert')).toContainText('not secure');
+  await page.getByRole('button', { name: 'Close the camera' }).click();
+  await expect(page.getByText('Choose photos', { exact: true })).toBeVisible();
+});
