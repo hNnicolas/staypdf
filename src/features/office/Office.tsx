@@ -7,10 +7,15 @@ import { Progress } from '../../components/ui/Progress';
 import { Steps } from '../../components/ui/Steps';
 import { useDrop } from '../../components/ui/useDrop';
 import type { Key } from '../../i18n';
+import { decode } from '../../lib/office/source';
 import { withExtension } from '../../lib/images/formats';
 import { JobError, runJob, type JobMap } from '../../lib/pdf/jobs';
 import { errorKey } from '../flow/errors';
 import { Result } from '../flow/Result';
+
+/** Read by the page, as workers cannot read HTML. */
+const MARKDOWN = /\.(md|markdown)$/i;
+const HTML = /\.(html?|xhtml)$/i;
 
 const POINTS = [1, 2, 3] as const;
 
@@ -20,12 +25,19 @@ function problemKey(problem: unknown): Key | undefined {
   return errorKey(problem);
 }
 
+const loadWeb = () =>
+  import('../../lib/office/web').catch(() => {
+    throw new JobError('load_failed');
+  });
+
 export function Office() {
   const { t, go } = useApp();
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Key | null>(null);
-  const [result, setResult] = useState<(JobMap['office']['output'] & { name: string }) | null>(null);
+  const [result, setResult] = useState<
+    (JobMap['office']['output'] & { name: string; html: boolean; skipped: number }) | null
+  >(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -36,9 +48,15 @@ export function Office() {
     setBusy(true);
     abort.current = new AbortController();
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      let bytes: Uint8Array = new Uint8Array(await file.arrayBuffer());
+      let skipped = 0;
+      const html = HTML.test(file.name);
+      if (html || MARKDOWN.test(file.name)) {
+        const { documentFromHtml, documentFromMarkdown } = await loadWeb();
+        ({ bytes, skipped } = await (html ? documentFromHtml : documentFromMarkdown)(decode(bytes)));
+      }
       const made = await runJob('office', { bytes, name: file.name }, { signal: abort.current.signal });
-      setResult({ ...made, name: withExtension(file.name, 'pdf') });
+      setResult({ ...made, html, skipped, name: withExtension(file.name, 'pdf') });
     } catch (problem) {
       setError(problemKey(problem) ?? null);
     } finally {
@@ -48,7 +66,7 @@ export function Office() {
   const dragging = useDrop(([file]) => file && void convert(file));
 
   if (result) {
-    const { name, bytes, pages, missing } = result;
+    const { name, bytes, pages, missing, html, skipped } = result;
     return (
       <Result
         name={name}
@@ -59,7 +77,8 @@ export function Office() {
         notes={
           <>
             {missing && <Notice tone="warn">{t('office.missing')}</Notice>}
-            <Notice tone="info">{t('office.check')}</Notice>
+            {skipped > 0 && <Notice tone="warn">{t('office.pictures')}</Notice>}
+            <Notice tone="info">{t(html ? 'office.web' : 'office.check')}</Notice>
           </>
         }
         onBack={() => setResult(null)}
@@ -82,7 +101,7 @@ export function Office() {
                 id={id}
                 className="visually-hidden file-input"
                 type="file"
-                accept=".docx,.docm,.dotx,.xlsx,.xlsm,.xltx,.pptx,.pptm,.ppsx,.potx,.txt,.csv,.tsv"
+                accept=".docx,.docm,.dotx,.xlsx,.xlsm,.xltx,.pptx,.pptm,.ppsx,.potx,.txt,.csv,.tsv,.md,.markdown,.html,.htm,.xhtml"
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
                   event.currentTarget.value = '';
