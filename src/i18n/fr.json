@@ -254,6 +254,7 @@
   "scan.closeCamera": "Fermer la caméra",
   "scan.cameraRefused": "Le navigateur n’a pas le droit d’utiliser la caméra. Autorisez-la dans la barre d’adresse ou dans vos réglages, ou choisissez des photos que vous avez déjà.",
   "scan.cameraMissing": "Aucune caméra trouvée sur cet appareil. Choisissez des photos que vous avez déjà.",
+  "scan.cameraInsecure": "Le navigateur bloque la caméra, car cette adresse n’est pas sécurisée (https). Choisissez des photos que vous avez déjà.",
   "scan.cameraBusy": "La caméra n’a pas démarré. Fermez les autres logiciels qui l’utilisent et réessayez, ou choisissez des photos que vous avez déjà.",
   "scan.badPicture": "Cette image n’a pas pu être lue. Choisissez un JPG ou un PNG. Sur iPhone, il faut parfois enregistrer d’abord les photos HEIC en JPG.",
   "scan.opening": "Recherche du papier…",

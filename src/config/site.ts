@@ -11,11 +11,11 @@ export const site = {
   host: {
     name: 'Vercel Inc.',
     address: '440 N Barranca Ave #4133, Covina, CA 91723, USA',
-    phone: '[HOST_PHONE]',
+    phone: '+1 559-288-7060',
     website: 'https://vercel.com',
   },
   /** Shown on the privacy and legal pages, ISO format. */
-  updated: '2026-12-29',
+  updated: '2026-12-30',
 } as const;
 
 export const links = {
