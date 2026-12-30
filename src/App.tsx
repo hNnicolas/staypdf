@@ -4,6 +4,7 @@ import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { Progress } from './components/ui/Progress';
 import { Images } from './features/images/Images';
+import { Office } from './features/office/Office';
 import { Scan } from './features/scan/Scan';
 import { LOCALES, loadCatalog, translator, type Locale } from './i18n';
 import { Choose } from './pages/Choose';
@@ -33,6 +34,8 @@ function Screen({ page, file }: { page: PageId; file: PdfFile | null }) {
   switch (page) {
     case 'home':
       return file ? <Choose file={file} /> : <Home />;
+    case 'to-pdf':
+      return <Office />;
     case 'scan':
       return <Scan />;
     case 'images':

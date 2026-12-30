@@ -10,7 +10,7 @@ members = [
   "crates/staypdf-wasm",
   "crates/staypdf-heic",
 ]
-exclude = ["vendor/hayro"]
+exclude = ["vendor", "office"]
 
 [workspace.package]
 version = "1.3.1"
