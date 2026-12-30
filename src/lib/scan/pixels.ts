@@ -113,6 +113,33 @@ export function straighten(source: Pixels, corners: Corners, width: number, heig
   return { data: out, width, height };
 }
 
+const BLOCKS = 8;
+const BLOCK_SIDE = 100;
+
+/**
+ * Tells a paper from an ordinary photo: on paper, most of each block is as light as its background,
+ * even under a shadow. Dense text gives 0.73 and more, rooms and objects 0.55 and less.
+ */
+export function isPaper(source: Pixels, corners: Corners): boolean {
+  const side = BLOCKS * BLOCK_SIDE;
+  const { data } = straighten(source, corners, side, side);
+  let background = 0;
+  for (let block = 0; block < BLOCKS * BLOCKS; block++) {
+    const left = (block % BLOCKS) * BLOCK_SIDE;
+    const top = Math.floor(block / BLOCKS) * BLOCK_SIDE;
+    const values = new Float32Array(BLOCK_SIDE * BLOCK_SIDE);
+    for (let i = 0; i < values.length; i++) {
+      const x = left + (i % BLOCK_SIDE);
+      const y = top + Math.floor(i / BLOCK_SIDE);
+      values[i] = lightAt(data, (y * side + x) * 4);
+    }
+    values.sort();
+    const limit = (values[Math.floor(values.length * 0.85)] ?? 0) * 0.9;
+    background += values.reduce((count, value) => (value > limit ? count + 1 : count), 0);
+  }
+  return background / (side * side) > 0.65;
+}
+
 const GRID = 32;
 
 /** Whitens the paper and evens out shadows: each pixel is compared with the paper around it. */

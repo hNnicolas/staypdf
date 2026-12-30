@@ -260,7 +260,7 @@
   "scan.document": "Document",
   "scan.documentHelp": "White paper, clear text, softer shadows.",
   "scan.photo": "Photo",
-  "scan.photoHelp": "The colours stay as they are.",
+  "scan.photoHelp": "The colours and the details stay as they are.",
   "scan.crossed": "The corners are crossed. Put each one back in its place.",
   "scan.keep": "Keep this page",
   "scan.discard": "Do not keep it",

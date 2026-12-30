@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FULL, flatSize, isUsable, perspective, type Corners } from '../../src/lib/scan/geometry';
-import { findPaper, straighten, whitenPaper, type Pixels } from '../../src/lib/scan/pixels';
+import { findPaper, isPaper, straighten, whitenPaper, type Pixels } from '../../src/lib/scan/pixels';
 
 function picture(width: number, height: number, light: (x: number, y: number) => number): Pixels {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -60,6 +60,24 @@ describe('findPaper', () => {
   it('keeps the whole picture when there is no clear sheet', () => {
     expect(findPaper(picture(100, 100, () => 200))).toEqual(FULL);
     expect(findPaper(picture(100, 100, (x, y) => ((x * 7 + y * 13) % 5 === 0 ? 250 : 20)))).toEqual(FULL);
+  });
+});
+
+describe('isPaper', () => {
+  const text = (x: number, y: number) => y % 20 < 8 && (x * 7) % 11 < 5;
+
+  it('recognises a page of text, even under a shadow', () => {
+    expect(
+      isPaper(
+        picture(800, 1000, (x, y) => (text(x, y) ? 0.2 : 1) * (240 - x * 0.15)),
+        FULL,
+      ),
+    ).toBe(true);
+  });
+
+  it('does not take a scene full of shapes for a paper', () => {
+    const shapes = (x: number, y: number) => 40 + ((Math.floor(x / 37) * 53 + Math.floor(y / 29) * 91) % 200);
+    expect(isPaper(picture(800, 1000, shapes), FULL)).toBe(false);
   });
 });
 

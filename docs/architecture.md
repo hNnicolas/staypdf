@@ -57,8 +57,9 @@ search the produced file for the old text, compressed streams included.
 ## Scanning
 
 `lib/scan` finds a light sheet on a darker background, straightens it from its four corners and
-whitens the paper by comparing each pixel with the paper around it. The corners found are a proposal
-that the person adjusts. Phones and tablets use their own camera through a file field; computers use
+whitens the paper by comparing each pixel with the paper around it. When no paper is recognised, the
+whole picture is kept as a photo: same colours, up to 4096 pixels. Both are proposals that the person
+adjusts. Phones and tablets use their own camera through a file field; computers use
 a live view.
 
 ## Build

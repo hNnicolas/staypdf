@@ -21,7 +21,7 @@ import {
   type JobType,
   type OpenedPdf,
 } from '../lib/pdf/jobs';
-import { cornersOf, scanPage } from '../lib/scan/scan';
+import { findPage, scanPage } from '../lib/scan/scan';
 import { LOSSLESS, qpdf } from '../lib/pdf/qpdf';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -69,7 +69,7 @@ const jobs: { [T in JobType]: (input: JobMap[T]['input']) => Promise<JobMap[T]['
   sign: ({ bytes, stamps }) => stamp(bytes, stamps),
   rotate: ({ bytes, rotations }) => rotateAndClean(bytes, rotations),
   crop: ({ bytes, rects }) => crop(bytes, rects),
-  findPaper: ({ picture }) => cornersOf(picture),
+  findPage: ({ picture }) => findPage(picture),
   straighten: (input) => scanPage(input),
   images: ({ jpegs }) => fromImages(jpegs),
 };

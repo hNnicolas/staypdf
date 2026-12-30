@@ -64,10 +64,10 @@ export function Scan() {
   useEffect(() => {
     if (!next || shot) return;
     let alive = true;
-    runJob('findPaper', { picture: next }).then(
-      (corners) => {
+    runJob('findPage', { picture: next }).then(
+      (found) => {
         if (!alive) return;
-        setShot({ picture: next, url: urlOf(next), corners, look: 'document' });
+        setShot({ picture: next, url: urlOf(next), ...found });
         setQueue((all) => all.slice(1));
       },
       (problem) => {

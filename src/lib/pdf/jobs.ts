@@ -34,6 +34,11 @@ export interface CropRect {
 /** `document` whitens the paper, `photo` keeps the picture as it is. */
 export type ScanLook = 'document' | 'photo';
 
+export interface FoundPage {
+  corners: Corners;
+  look: ScanLook;
+}
+
 export interface ScannedPage {
   jpeg: Uint8Array;
   width: number;
@@ -48,7 +53,7 @@ export interface JobMap {
   sign: { input: { bytes: Uint8Array; stamps: Stamp[] }; output: Uint8Array };
   rotate: { input: { bytes: Uint8Array; rotations: Rotations }; output: Uint8Array };
   crop: { input: { bytes: Uint8Array; rects: CropRect[] }; output: Uint8Array };
-  findPaper: { input: { picture: Blob }; output: Corners };
+  findPage: { input: { picture: Blob }; output: FoundPage };
   straighten: { input: { picture: Blob; corners: Corners; look: ScanLook }; output: ScannedPage };
   images: { input: { jpegs: Uint8Array[] }; output: Uint8Array };
   compress: { input: { bytes: Uint8Array; level: CompressLevel }; output: CompressResult };

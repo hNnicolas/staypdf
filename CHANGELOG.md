@@ -10,7 +10,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Convert to Word, with the same look or with text that is easier to rewrite.
 - Crop the pages, with the mouse, a finger, the keyboard or margins in millimetres.
 - Scan a paper with the camera of a phone, a tablet or a computer: the paper is found, straightened
-  and whitened, and several pages make one PDF.
+  and whitened, and several pages make one PDF. An ordinary photo keeps its colours and its details.
 - Sign with an imported picture, a date or a short text, on every page, and remember the signature on
   the device if asked.
 - A guided path: choose the file, choose what to do, do it, download.
