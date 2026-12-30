@@ -10,6 +10,7 @@ export default tseslint.config(
       'engine',
       'src/engine/pkg',
       'src/engine/heic',
+      'src/engine/office',
       'public/pdfjs',
       'test-results',
       'playwright-report',

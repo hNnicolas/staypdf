@@ -9,6 +9,7 @@ const PAGES = [
   'convert/',
   'to-images/',
   'crop/',
+  'to-pdf/',
   'scan/',
   'images/',
   'questions/',

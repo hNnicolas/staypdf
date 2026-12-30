@@ -54,6 +54,13 @@ export interface ConvertedPicture {
   reduced: boolean;
 }
 
+export interface ConvertedDocument {
+  bytes: Uint8Array;
+  pages: number;
+  /** Some letters have no font here. */
+  missing: boolean;
+}
+
 /** Absolute `/Rotate` value per page index. */
 export type Rotations = Record<number, number>;
 
@@ -67,13 +74,22 @@ export interface JobMap {
   images: { input: { pictures: Uint8Array[] }; output: Uint8Array };
   /** `pdf` gives the picture to put in a PDF. */
   picture: { input: { picture: Blob; format: PictureFormat | 'pdf' }; output: ConvertedPicture };
+  office: { input: { bytes: Uint8Array; name: string }; output: ConvertedDocument };
   zip: { input: { files: OutputFile[] }; output: Uint8Array };
   compress: { input: { bytes: Uint8Array; level: CompressLevel }; output: CompressResult };
 }
 export type JobType = keyof JobMap;
 
 export type JobErrorCode =
-  'not_pdf' | 'unreadable' | 'needs_password' | 'wrong_password' | 'too_slow' | 'cancelled' | 'load_failed' | 'failed';
+  | 'not_pdf'
+  | 'old_office'
+  | 'unreadable'
+  | 'needs_password'
+  | 'wrong_password'
+  | 'too_slow'
+  | 'cancelled'
+  | 'load_failed'
+  | 'failed';
 
 export class JobError extends Error {
   constructor(readonly code: JobErrorCode) {

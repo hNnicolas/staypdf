@@ -9,6 +9,7 @@ const PHOSPHOR = {
   convert: 'file-doc',
   'to-images': 'file-image',
   crop: 'crop',
+  'to-pdf': 'file-pdf',
   scan: 'scan',
   images: 'images',
   back: 'arrow-left',

@@ -2,6 +2,7 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { zipSync } from 'fflate';
 import { convertPicture } from '../lib/images/picture';
+import { officeToPdf } from '../lib/office/convert';
 import {
   crop,
   fromImages,
@@ -75,6 +76,7 @@ const jobs: { [T in JobType]: (input: JobMap[T]['input']) => Promise<JobMap[T]['
   straighten: (input) => scanPage(input),
   images: ({ pictures }) => fromImages(pictures),
   picture: convertPicture,
+  office: officeToPdf,
   // Pictures are already compressed.
   zip: async ({ files }) => zipSync(Object.fromEntries(files.map(({ name, bytes }) => [name, bytes])), { level: 0 }),
 };

@@ -188,6 +188,30 @@ importers:
       '@cantoo/pdf-lib':
         specifier: ^2.11.1
         version: 2.11.1(html-entities@2.6.3)
+      '@expo-google-fonts/arimo':
+        specifier: ^0.4.3
+        version: 0.4.3
+      '@expo-google-fonts/caladea':
+        specifier: ^0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/carlito':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/cousine':
+        specifier: ^0.4.3
+        version: 0.4.3
+      '@expo-google-fonts/noto-sans-jp':
+        specifier: ^0.4.4
+        version: 0.4.4
+      '@expo-google-fonts/noto-sans-kr':
+        specifier: ^0.4.4
+        version: 0.4.4
+      '@expo-google-fonts/noto-sans-sc':
+        specifier: ^0.4.4
+        version: 0.4.4
+      '@expo-google-fonts/tinos':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@fontsource/caveat':
         specifier: ^6.0.1
         version: 6.0.1
@@ -389,6 +413,30 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@expo-google-fonts/arimo@0.4.3':
+    resolution: {integrity: sha512-kXMUJ303nJgKjJFr8yuiAY9dgIoAoj9HccKkaSw0J63/T4MSdxFejzfDUVLzUz+ohpQWinifV99QOAUQLcGKDg==}
+
+  '@expo-google-fonts/caladea@0.4.2':
+    resolution: {integrity: sha512-b6hpisI+XjFuzRpkBXaEVY27c5j6wnCZFhCyOJUiDWqoRD1jzvICrl0vPZyKrQvR8yQWpsgXxaWOk9hbuH4RRg==}
+
+  '@expo-google-fonts/carlito@0.4.1':
+    resolution: {integrity: sha512-S4vhxWiS1mKp6AAx44VvNt7edQhnoXJU3obKcBZRjMkvQn0MJlm+Sz3O2bhcXy3h01CMi/soREOjDcZYFDzL/Q==}
+
+  '@expo-google-fonts/cousine@0.4.3':
+    resolution: {integrity: sha512-rSl8RXKqxwz8xJvedqdiKtPghSwRAl5c+lMecDyZ1L+V+IQEx6mavMnYkO0KuKgNcHekJXwXZsbmv7zJWggmAw==}
+
+  '@expo-google-fonts/noto-sans-jp@0.4.4':
+    resolution: {integrity: sha512-1vl2U7uYG5JAXGERZaLMXtfOSgyOU4Qhq30OOPrbAHjOu8AW9Pral/qN9Anta9fjd6eVRTijiNqcgy2TowzrDA==}
+
+  '@expo-google-fonts/noto-sans-kr@0.4.4':
+    resolution: {integrity: sha512-zePBzeh74ja/0Jiw3T/9+V6Ie3+eONlIl5o1dQQYsOCmfXjJttMz0rGv1oB2AWlzX/TPiL7J3IP3M9Ga7CBvWA==}
+
+  '@expo-google-fonts/noto-sans-sc@0.4.4':
+    resolution: {integrity: sha512-LF4+p6xdtgUArufW0K+l9/FeDiXrW8FcEkEbOPIUC5ZnPupeFVA6yY9qCZ0sBrdAeLdlusDhv0R7q2x3onXo3w==}
+
+  '@expo-google-fonts/tinos@0.4.2':
+    resolution: {integrity: sha512-MQkfvUO1Aw7UP3jRtWLcjda+udanoL8ecrbkjbc3ZdhSI1iW/Uil4uD8O0eOiIxU2v/FeAT2XjGNiz5oYUlucg==}
 
   '@fontsource/caveat@6.0.1':
     resolution: {integrity: sha512-0PrZRH4CLrUEo4xCzqQK8xIRxY+zl7ZrJiN4y117TvqEDR2ft2VmHoFgqaw0BoFvw/P8K0MeXi3gCcx9i2ubeA==}
@@ -1585,6 +1633,22 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@expo-google-fonts/arimo@0.4.3': {}
+
+  '@expo-google-fonts/caladea@0.4.2': {}
+
+  '@expo-google-fonts/carlito@0.4.1': {}
+
+  '@expo-google-fonts/cousine@0.4.3': {}
+
+  '@expo-google-fonts/noto-sans-jp@0.4.4': {}
+
+  '@expo-google-fonts/noto-sans-kr@0.4.4': {}
+
+  '@expo-google-fonts/noto-sans-sc@0.4.4': {}
+
+  '@expo-google-fonts/tinos@0.4.2': {}
 
   '@fontsource/caveat@6.0.1': {}
 

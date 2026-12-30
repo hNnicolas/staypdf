@@ -34,4 +34,15 @@ HEIC needs a decoder outside Safari: heifer, in Rust, under MIT or Apache-2.0 (t
 the LGPL). It weighs 314 kB and is downloaded with the first HEIC photo. HEVC, the format inside HEIC, is
 covered by patents in some countries, whatever the licence of the decoder. Pictures are drawn again from their pixels, which also leaves out the place and the date.
 
+**Documents become PDF in the browser too.** The usual converters run LibreOffice on a server, or as a
+download of more than 100 MB. office2pdf, in Rust, reads Word, Excel and PowerPoint and lays the pages
+out with Typst, all under permissive licences. It is large, so it is downloaded with the first document
+only, then kept. The result is faithful for letters, tables and slides, less so for charts and heavy
+layouts, and the interface asks to look through it. Text and CSV files are turned into a small Word or
+Excel file first, so there is a single path to test.
+
+**Fonts of the same width.** Carlito, Arimo, Tinos, Cousine and Caladea stand in for Calibri, Arial,
+Times New Roman, Courier New and Cambria. Only the families a document names are downloaded, and the
+Chinese, Japanese and Korean ones only when it contains such letters.
+
 **One archive for several files.** Browsers block or repeat questions about multiple downloads.

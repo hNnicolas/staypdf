@@ -14,7 +14,11 @@ export const test = base.extend<{ watch: void }>({
   watch: [
     async ({ context, baseURL }, use) => {
       const problems: string[] = [];
-      const names = ['pdf', 'jpg', 'png'].flatMap((type) => [`photos.${type}`, `secret.${type}`, `paper.${type}`]);
+      const names = ['pdf', 'docx', 'jpg', 'png'].flatMap((type) => [
+        `photos.${type}`,
+        `secret.${type}`,
+        `paper.${type}`,
+      ]);
       context.on('request', (request) => {
         const url = new URL(request.url());
         if (url.protocol === 'blob:' || url.protocol === 'data:') return;
