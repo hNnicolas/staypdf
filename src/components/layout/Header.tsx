@@ -3,7 +3,7 @@ import { useApp } from '../../app-context';
 import { links, site } from '../../config/site';
 import { LOCALES, LOCALE_CODES, type Locale } from '../../i18n';
 import { pathFor, type PageId } from '../../routes';
-import { Icon } from '../ui/Icon';
+import { GitHubMark, Icon } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
 import { PageLink } from './PageLink';
 import { ThemeSelect } from './ThemeSelect';
@@ -69,7 +69,7 @@ export function Header({ page, onLocale }: { page: PageId; onLocale: (locale: Lo
             </li>
             <li>
               <a href={site.repository}>
-                <Icon name="code" />
+                <GitHubMark />
                 GitHub
               </a>
             </li>

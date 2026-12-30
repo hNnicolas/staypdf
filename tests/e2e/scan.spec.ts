@@ -88,6 +88,10 @@ test('scan: take a photo with the webcam', async ({ page, browserName, isMobile 
   await expectAccessible(page);
   await shutter.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Place the corners on the paper');
+  await page.getByRole('button', { name: 'Keep this page' }).click();
+  await page.getByRole('button', { name: 'Create the PDF' }).click();
+  const { path } = await download(page);
+  expect(pdfinfo(path)).toMatch(/Pages:\s+1/);
 });
 
 test('scan: without a camera, photos are proposed', async ({ page, isMobile }) => {

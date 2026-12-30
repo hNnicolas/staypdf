@@ -1,84 +1,36 @@
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  Calendar,
-  Camera,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  CodeXml,
-  Crop,
-  Download,
-  Eye,
-  File,
-  FileType,
-  FoldVertical,
-  Globe,
-  Image,
-  Images,
-  FileImage,
-  Info,
-  Lock,
-  Menu,
-  Minus,
-  Pencil,
-  Plus,
-  Redo2,
-  ScanLine,
-  Signature,
-  SunMoon,
-  Trash2,
-  TriangleAlert,
-  Type,
-  Undo2,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { GITHUB, PATHS } from './icon-paths';
 
-const ICONS = {
-  edit: Pencil,
-  sign: Signature,
-  compress: FoldVertical,
-  convert: FileType,
-  crop: Crop,
-  scan: ScanLine,
-  images: Images,
-  'to-images': FileImage,
-  back: ArrowLeft,
-  up: ArrowUp,
-  down: ArrowDown,
-  left: ChevronLeft,
-  right: ChevronRight,
-  calendar: Calendar,
-  camera: Camera,
-  check: Check,
-  close: X,
-  code: CodeXml,
-  download: Download,
-  eye: Eye,
-  file: File,
-  globe: Globe,
-  image: Image,
-  info: Info,
-  lock: Lock,
-  menu: Menu,
-  minus: Minus,
-  plus: Plus,
-  redo: Redo2,
-  theme: SunMoon,
-  trash: Trash2,
-  type: Type,
-  undo: Undo2,
-  warn: TriangleAlert,
-  error: CircleAlert,
-} satisfies Record<string, LucideIcon>;
+export type IconName = keyof typeof PATHS;
 
-export type IconName = keyof typeof ICONS;
+interface SvgProps {
+  path: string;
+  box: number;
+  size: number;
+  className?: string;
+}
+
+function Svg({ path, box, size, className }: SvgProps) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${box} ${box}`}
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
 
 /** Decorative: the text next to it carries the meaning. */
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
-  const Glyph = ICONS[name];
-  return <Glyph size={size} strokeWidth={2} aria-hidden="true" focusable="false" />;
+  return <Svg path={PATHS[name]} box={256} size={size} />;
+}
+
+/** Only black or white, as GitHub asks. */
+export function GitHubMark({ size = 24 }: { size?: number }) {
+  return <Svg path={GITHUB} box={24} size={size} className="github-mark" />;
 }
