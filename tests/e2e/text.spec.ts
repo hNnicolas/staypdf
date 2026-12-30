@@ -40,6 +40,7 @@ test('HTML: nothing is run or fetched, and what is missing is said', async ({ pa
   await expectAccessible(page);
   const text = pdftotext(path);
   for (const part of ['Hello & welcome', 'One two', '[A cat]', 'Tall', 'Deep', 'B']) expect(text).toContain(part);
+  expect(text).toMatch(/^ {10,}One two/m);
   expect(text).not.toMatch(/fetch|color/);
   expect(pdfinfo(path)).toMatch(/Pages:\s+1\b/);
 });

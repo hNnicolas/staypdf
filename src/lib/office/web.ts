@@ -238,7 +238,7 @@ class Writer {
   private blockOf(element: Element, block: Block): Block {
     const name = element.localName;
     const wanted =
-      /text-align:\s*(\w+)/i.exec(element.getAttribute('style') ?? '')?.[1] || element.getAttribute('align') || '';
+      /text-align:\s*(\w+)/i.exec(element.getAttribute('data-style') ?? '')?.[1] || element.getAttribute('align') || '';
     const align = ({ center: 'center', right: 'right', justify: 'both' } as Record<string, string>)[wanted];
     const direction = element.getAttribute('dir')?.toLowerCase();
     const next = { ...block, align: align ?? block.align, rtl: direction ? direction === 'rtl' : block.rtl };
@@ -330,8 +330,8 @@ function styles(): string {
  * scripts or loading anything it names.
  */
 export async function documentFromHtml(html: string): Promise<WebDocument> {
-  // Safari reads the styles even here, and the security policy refuses them.
-  const plain = html.replace(/<style\b[\s\S]*?<\/style\s*>/gi, '');
+  // Safari applies style attributes even here, which the security policy refuses.
+  const plain = html.replace(/(<[a-z][^<>]*?\s)style(?=\s*=)/gi, '$1data-style');
   const page = new DOMParser().parseFromString(plain, 'text/html');
   const { pictures, skipped } = await readPictures(page);
   const writer = new Writer(pictures);
