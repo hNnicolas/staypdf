@@ -1,14 +1,9 @@
 import wasmUrl from '../../engine/office/staypdf_office_bg.wasm?url';
 import { load as loadPdf } from '../pdf/document';
 import { JobError, type JobMap } from '../pdf/jobs';
+import { fetchFont } from './font';
 import { FONTS } from './fonts';
 import { openOffice } from './source';
-
-async function fetchFont(url: string): Promise<Uint8Array> {
-  const response = await fetch(url);
-  if (!response.ok) throw new JobError('load_failed');
-  return new Uint8Array(await response.arrayBuffer());
-}
 
 export async function officeToPdf({ bytes, name }: JobMap['office']['input']): Promise<JobMap['office']['output']> {
   const source = openOffice(bytes, name);

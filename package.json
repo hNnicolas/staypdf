@@ -41,6 +41,7 @@
     "check:licenses": "node scripts/check-licenses.ts"
   },
   "dependencies": {
+    "@cantoo/fontkit": "^2.0.12",
     "@cantoo/pdf-lib": "^2.11.1",
     "@expo-google-fonts/arimo": "^0.4.3",
     "@expo-google-fonts/caladea": "^0.4.2",

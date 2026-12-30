@@ -27,6 +27,10 @@ a poor result, the interface says that the text cannot be selected.
 page alive inside a PDF after it is taken out of the list. They are cut first, then everything that nothing
 leads to is dropped. The tests look for the removed words in the raw file.
 
+**A filled form stays a form.** The answers can be changed later, so nothing is flattened. The usual PDF fonts
+only know Western letters: for the others, a font that has them is added to the file. Scripts found in a form
+are never run, so totals are not calculated.
+
 **Cropping sets the visible area.** It is reversible and never damages a page. As the hidden part stays
 in the file, the interface says not to use it for private information.
 

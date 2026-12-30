@@ -821,6 +821,7 @@ fieldset legend {
 
 .input {
   width: 100%;
+  font: inherit;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
   border: 2px solid var(--control);
@@ -829,7 +830,6 @@ fieldset legend {
 }
 
 .text-area {
-  font: inherit;
   line-height: 1.5;
   resize: vertical;
 }
@@ -1043,6 +1043,20 @@ fieldset {
 
 .overlay-tap {
   cursor: copy;
+}
+
+/* The page is always white, so are these colours fixed. */
+
+.field-box {
+  position: absolute;
+  border: 1px solid #757b9c;
+  cursor: pointer;
+}
+
+.field-box-active {
+  border-width: 0;
+  outline: 3px solid #26307f;
+  outline-offset: 1px;
 }
 
 /* Boxes on a page. The page is always white, so are these colours fixed. */

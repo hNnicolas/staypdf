@@ -7,6 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Fill in the forms of a PDF, in any of the languages of the site.
 - Join several PDFs, then move, turn, remove or keep pages.
 - Convert Word, Excel, PowerPoint, text, Markdown, HTML and CSV files to PDF.
 - Get the text of a PDF, to copy it or save it as a `.txt` file.

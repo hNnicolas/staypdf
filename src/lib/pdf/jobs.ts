@@ -40,6 +40,31 @@ export interface PageChoice {
   turn: number;
 }
 
+export interface FormBox {
+  page: number;
+  /** How pdf.js names the box, to show an answer on the page. */
+  id: string;
+  /** Corners, in the page's own coordinates. */
+  rect: [number, number, number, number];
+  /** The answer this box stands for. */
+  option?: string;
+}
+
+export interface FormField {
+  name: string;
+  label: string;
+  /** `one` and `some`: how many answers of a list can be chosen. */
+  kind: 'text' | 'long' | 'check' | 'radio' | 'one' | 'some';
+  value: string[];
+  options: { value: string; label: string }[];
+  required: boolean;
+  maxLength?: number;
+  boxes: FormBox[];
+}
+
+/** New values by field name. A checked box is `['on']`. */
+export type Answers = Record<string, string[]>;
+
 /** `document` whitens the paper, `photo` keeps the picture as it is. */
 export type ScanLook = 'document' | 'photo';
 
@@ -78,6 +103,8 @@ export interface JobMap {
   rotate: { input: { bytes: Uint8Array; rotations: Rotations }; output: Uint8Array };
   crop: { input: { bytes: Uint8Array; rects: CropRect[] }; output: Uint8Array };
   organize: { input: { sources: Uint8Array[]; pages: PageChoice[] }; output: Uint8Array };
+  readForm: { input: { bytes: Uint8Array }; output: FormField[] };
+  fillForm: { input: { bytes: Uint8Array; answers: Answers }; output: { bytes: Uint8Array; missing: boolean } };
   findPage: { input: { picture: Blob }; output: FoundPage };
   straighten: { input: { picture: Blob; corners: Corners; look: ScanLook }; output: ScannedPage };
   images: { input: { pictures: Uint8Array[] }; output: Uint8Array };
