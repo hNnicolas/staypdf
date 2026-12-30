@@ -86,4 +86,6 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: engine/office/Cargo.toml
+          # Only what reaches the browser.
+          arguments: --target wasm32-unknown-unknown
           command: check licenses
