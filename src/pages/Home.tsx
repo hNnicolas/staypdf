@@ -1,4 +1,5 @@
 import { useApp } from '../app-context';
+import { Offline } from '../components/layout/Offline';
 import { PageLink } from '../components/layout/PageLink';
 import { Heading } from '../components/ui/Heading';
 import { HeroArt } from '../components/ui/HeroArt';
@@ -68,6 +69,8 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      <Offline />
     </>
   );
 }

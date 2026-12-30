@@ -38,7 +38,7 @@ Free, open source, in your browser. Nothing is uploaded.
 
 It works on phones, tablets and computers, with a keyboard or a screen reader, in nine languages
 (English, French, Spanish, Portuguese, German, Russian, Chinese, Japanese and Korean), and offline once a
-tool has been used.
+tool has been used. One button saves every tool on the device.
 
 ### Limits
 
