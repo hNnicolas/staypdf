@@ -4,7 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 /** Name in the app, then file in Phosphor Icons. */
 const PHOSPHOR = {
   edit: 'pencil-simple',
+  fill: 'textbox',
   sign: 'signature',
+  organize: 'files',
   compress: 'arrows-in-line-vertical',
   convert: 'file-doc',
   'to-images': 'file-image',
@@ -14,6 +16,8 @@ const PHOSPHOR = {
   scan: 'scan',
   images: 'images',
   back: 'arrow-left',
+  forward: 'arrow-right',
+  rotate: 'arrow-clockwise',
   up: 'arrow-up',
   down: 'arrow-down',
   left: 'caret-left',

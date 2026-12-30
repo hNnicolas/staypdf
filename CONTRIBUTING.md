@@ -37,4 +37,7 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm check:lice
 pnpm build && pnpm test:e2e
 ```
 
+When the site itself changes, raise the version in `package.json` and describe it in `CHANGELOG.md`, with the date.
+Once merged, the release is published on GitHub by itself.
+
 If you changed `engine/`: `cargo test --workspace && cargo clippy --workspace`, then `pnpm engine` and `pnpm heic`.

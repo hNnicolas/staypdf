@@ -36,7 +36,10 @@ async function draw(page: PDFPageProxy, scale: number): Promise<HTMLCanvasElemen
   if (!context) throw new Error('no_canvas');
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
-  await page.render({ canvas, canvasContext: context, viewport }).promise;
+  // With the answers typed in a form, when there are some.
+  const { AnnotationMode } = await loadPdfJs();
+  await page.render({ canvas, canvasContext: context, viewport, annotationMode: AnnotationMode.ENABLE_STORAGE })
+    .promise;
   return canvas;
 }
 

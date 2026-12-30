@@ -4,7 +4,9 @@ import { expect, expectAccessible, expectFits, test } from './helpers';
 const PAGES = [
   '',
   'edit/',
+  'fill/',
   'sign/',
+  'organize/',
   'compress/',
   'convert/',
   'to-images/',

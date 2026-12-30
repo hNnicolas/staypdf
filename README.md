@@ -23,6 +23,8 @@ Free, open source, in your browser. Nothing is uploaded.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | **Correct a few words** | Click a line and type it again, in the font of the document. The old text is removed from the file.                         |
 | **Sign**                | Draw, type or import your signature, add a date or a short text, on one page or all of them.                                |
+| **Fill in a form**      | Type the answers, tick the boxes and see them on the page. The form can still be changed afterwards.                        |
+| **Merge and organize**  | Join PDFs, then move, turn, remove or keep pages. A removed page really leaves the file.                                    |
 | **Make lighter**        | Three levels. Photos and scans shrink, the text stays selectable, and you see the real sizes.                               |
 | **Convert to Word**     | A `.docx` file, either with the same look or with text that is easier to rewrite.                                           |
 | **Convert to pictures** | Each page as a JPG, PNG or WebP, for a screen or for printing.                                                              |
@@ -36,7 +38,7 @@ Free, open source, in your browser. Nothing is uploaded.
 
 It works on phones, tablets and computers, with a keyboard or a screen reader, in nine languages
 (English, French, Spanish, Portuguese, German, Russian, Chinese, Japanese and Korean), and offline once a
-tool has been used.
+tool has been used. One button saves every tool on the device.
 
 ### Limits
 
@@ -46,6 +48,8 @@ tool has been used.
 - Scans have no text to correct: there is no character recognition.
 - The signature is visual, without a certificate. Some documents need a qualified electronic
   signature.
+- Removing pages also removes the bookmarks, and the forms of added PDFs can no longer be filled in.
+- Forms do not calculate totals by themselves, and the older XFA forms made only for Adobe Reader do not open.
 - Cropping hides what is cut off, it does not erase it.
 - WebP pictures can be written by most browsers, but not by all versions of Safari.
 - Word documents need a second look: a PDF does not say what is a paragraph or a table.

@@ -28,12 +28,14 @@ interface Props {
   doc: PDFDocumentProxy;
   index: number;
   label: string;
+  /** Changes when the same page must be drawn again. */
+  version?: number;
   children?: (geometry: PageGeometry) => ReactNode;
   onGeometry?: (geometry: PageGeometry) => void;
 }
 
 /** One page drawn to fit its container; children are laid over it in CSS pixels. */
-export function PageCanvas({ doc, index, label, children, onGeometry }: Props) {
+export function PageCanvas({ doc, index, label, version, children, onGeometry }: Props) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [shown, setShown] = useState<{ index: number; geometry: PageGeometry; src?: string } | null>(null);
 
@@ -65,7 +67,7 @@ export function PageCanvas({ doc, index, label, children, onGeometry }: Props) {
     };
     // onGeometry is a callback prop: a new identity must not redraw the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc, index, width]);
+  }, [doc, index, width, version]);
 
   const current = shown?.index === index ? shown : null;
   return (

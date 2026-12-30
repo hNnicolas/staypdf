@@ -2,6 +2,7 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { zipSync } from 'fflate';
 import { convertPicture } from '../lib/images/picture';
+import { fontForText } from '../lib/office/font';
 import { officeToPdf } from '../lib/office/convert';
 import {
   crop,
@@ -14,6 +15,8 @@ import {
   stamp,
   write,
 } from '../lib/pdf/document';
+import { organize } from '../lib/pdf/organize';
+import { fillForm, readForm } from '../lib/pdf/form';
 import { shrinkImages } from '../lib/pdf/images';
 import {
   JobError,
@@ -72,6 +75,9 @@ const jobs: { [T in JobType]: (input: JobMap[T]['input']) => Promise<JobMap[T]['
   sign: ({ bytes, stamps }) => stamp(bytes, stamps),
   rotate: ({ bytes, rotations }) => rotateAndClean(bytes, rotations),
   crop: ({ bytes, rects }) => crop(bytes, rects),
+  organize: ({ sources, pages }) => organize(sources, pages),
+  readForm: ({ bytes }) => readForm(bytes),
+  fillForm: ({ bytes, answers }) => fillForm(bytes, answers, fontForText),
   findPage: ({ picture }) => findPage(picture),
   straighten: (input) => scanPage(input),
   images: ({ pictures }) => fromImages(pictures),

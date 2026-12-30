@@ -1,6 +1,6 @@
 // Turns the build into one complete HTML page per address, plus the sitemap and the service worker.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type * as Entry from '../src/entry-server.tsx';
@@ -182,8 +182,11 @@ const shell = [
   '/favicon.svg',
   '/icon-192.png',
   '/manifest.webmanifest',
+  '/offline.json',
 ];
 const assets = files.filter((file) => /^\/(assets|pdfjs)\//.test(file) && !shell.includes(file));
+const sizes = assets.map((file) => ({ url: file, size: statSync(join(dist, file)).size }));
+writeFileSync(join(dist, 'offline.json'), JSON.stringify(sizes.sort((a, b) => b.size - a.size)));
 const version = createHash('sha256');
 for (const address of ['/', ...addresses]) version.update(readFileSync(join(dist, address, 'index.html')));
 version.update(files.join());

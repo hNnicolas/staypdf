@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
 import { LOCALES, loadCatalog } from './i18n';
+import { refreshTools } from './lib/offline';
 import { parsePath } from './routes';
 
 const root = document.getElementById('root') as HTMLElement;
@@ -26,6 +27,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       await navigator.serviceWorker.register('/sw.js');
       const { active } = await navigator.serviceWorker.ready;
       active?.postMessage(performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname));
+      await refreshTools();
     } catch {
       // Offline use is a bonus: the site works without it.
     }

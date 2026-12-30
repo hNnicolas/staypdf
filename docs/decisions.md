@@ -23,6 +23,18 @@ third party which font a document uses, so StayPDF uses a similar font and says 
 **The scan has no character recognition.** Good recognition needs large files per language. Rather than
 a poor result, the interface says that the text cannot be selected.
 
+**A removed page leaves the file.** Links, bookmarks, form fields and the reading structure can all keep a
+page alive inside a PDF after it is taken out of the list. They are cut first, then everything that nothing
+leads to is dropped. The tests look for the removed words in the raw file.
+
+**Saving every tool is a choice.** Together they take about 74 MB on the device, much less over the network:
+too much to impose on a visitor who came to sign one page. So each tool is stored when it is used, and a button
+on the home page stores the rest. After an update, people who used it get the new files by themselves.
+
+**A filled form stays a form.** The answers can be changed later, so nothing is flattened. The usual PDF fonts
+only know Western letters: for the others, a font that has them is added to the file. Scripts found in a form
+are never run, so totals are not calculated.
+
 **Cropping sets the visible area.** It is reversible and never damages a page. As the hidden part stays
 in the file, the interface says not to use it for private information.
 

@@ -3,7 +3,15 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
-## [1.0.0] - Unreleased
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- Join several PDFs, then move, turn, remove or keep pages.
+- Fill in the forms of a PDF, in any of the languages of the site.
+- Save every tool on the device with one button, to use them all without internet.
+
+## [1.0.0] - 2026-12-30
 
 ### Added
 

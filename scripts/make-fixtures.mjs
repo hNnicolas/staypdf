@@ -137,6 +137,42 @@ writeFileSync(
   writeFileSync(join(out, 'form.pdf'), await doc.save());
 }
 {
+  // Every kind of field, on two pages, one of them with words for people and one locked.
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const [first, second] = [doc.addPage([595, 842]), doc.addPage([595, 842])];
+  const write = (page, text, y) => page.drawText(text, { x: 60, y, size: 12, font });
+  ['Membership', 'Full name', 'City', 'Newsletter', 'Standard / reduced', 'Country'].forEach((text, i) =>
+    write(first, text, 780 - i * 40),
+  );
+  write(second, 'Comments', 780);
+  const form = doc.getForm();
+  const name = form.createTextField('person.full_name');
+  name.acroField.dict.set(PDFName.of('TU'), PDFString.of('Your full name'));
+  name.enableRequired();
+  name.addToPage(first, { x: 220, y: 732, width: 250, height: 22 });
+  const city = form.createTextField('person.home_city');
+  city.setText('Lyon');
+  city.setMaxLength(20);
+  city.addToPage(first, { x: 220, y: 692, width: 250, height: 22 });
+  form.createCheckBox('newsletter').addToPage(first, { x: 220, y: 656, width: 16, height: 16 });
+  const card = form.createRadioGroup('card');
+  card.addOptionToPage('standard', first, { x: 220, y: 616, width: 16, height: 16 });
+  card.addOptionToPage('reduced', first, { x: 260, y: 616, width: 16, height: 16 });
+  const country = form.createDropdown('country');
+  country.addOptions(['France', 'Belgium', 'Japan']);
+  country.select('France');
+  country.addToPage(first, { x: 220, y: 572, width: 250, height: 22 });
+  const comments = form.createTextField('comments');
+  comments.enableMultiline();
+  comments.addToPage(second, { x: 60, y: 600, width: 470, height: 160 });
+  const reference = form.createTextField('reference');
+  reference.setText('REF-1');
+  reference.enableReadOnly();
+  reference.addToPage(second, { x: 400, y: 790, width: 130, height: 20 });
+  writeFileSync(join(out, 'membership.pdf'), await doc.save());
+}
+{
   // Text drawn sideways on an upright page, as some software exports landscape tables.
   const doc = await PDFDocument.create();
   const helvetica = await doc.embedFont(StandardFonts.Helvetica);
