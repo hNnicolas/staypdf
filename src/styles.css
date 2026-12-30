@@ -803,6 +803,15 @@ fieldset {
   margin-bottom: 0.75rem;
 }
 
+.wide,
+.wide > .choices {
+  width: 100%;
+}
+
+.wide > .choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
 .choice {
   display: flex;
   align-items: center;
@@ -1284,6 +1293,18 @@ fieldset {
   height: 14rem;
   object-fit: contain;
   background: var(--soft);
+}
+
+.no-preview {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  height: 14rem;
+  padding: 1rem;
+  background: var(--soft);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 /* Result */

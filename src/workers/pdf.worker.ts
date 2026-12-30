@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { zipSync } from 'fflate';
+import { convertPicture } from '../lib/images/picture';
 import {
   crop,
   fromImages,
@@ -71,7 +73,10 @@ const jobs: { [T in JobType]: (input: JobMap[T]['input']) => Promise<JobMap[T]['
   crop: ({ bytes, rects }) => crop(bytes, rects),
   findPage: ({ picture }) => findPage(picture),
   straighten: (input) => scanPage(input),
-  images: ({ jpegs }) => fromImages(jpegs),
+  images: ({ pictures }) => fromImages(pictures),
+  picture: convertPicture,
+  // Pictures are already compressed.
+  zip: async ({ files }) => zipSync(Object.fromEntries(files.map(({ name, bytes }) => [name, bytes])), { level: 0 }),
 };
 
 scope.onmessage = async ({ data }: MessageEvent<{ type: JobType; input: never }>) => {

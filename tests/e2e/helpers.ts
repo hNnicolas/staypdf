@@ -67,3 +67,23 @@ export async function download(page: Page): Promise<{ name: string; bytes: Buffe
 
 export const pdftotext = (path: string) => execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8' });
 export const pdfinfo = (path: string) => execFileSync('pdfinfo', ['-box', path], { encoding: 'utf8' });
+
+/** 300 x 200, left half red and right half transparent. */
+export async function drawing(page: Page, type: string): Promise<Buffer> {
+  const base64 = await page.evaluate((format) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 300;
+    canvas.height = 200;
+    const context = canvas.getContext('2d');
+    if (!context) return '';
+    context.fillStyle = '#d00000';
+    context.fillRect(0, 0, 150, 200);
+    return canvas.toDataURL(format).split(',')[1] ?? '';
+  }, type);
+  return Buffer.from(base64, 'base64');
+}
+
+export const add = (page: Page, files: Parameters<ReturnType<Page['locator']>['setInputFiles']>[0]) =>
+  page.locator('input[type=file][multiple]').setInputFiles(files);
+export const png = (name: string, buffer: Buffer) => ({ name, mimeType: 'image/png', buffer });
+export const entries = (path: string) => execFileSync('unzip', ['-Z1', path], { encoding: 'utf8' }).trim().split('\n');
