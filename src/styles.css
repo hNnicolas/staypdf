@@ -1363,6 +1363,104 @@ fieldset {
   background: var(--soft);
 }
 
+.thumb {
+  display: grid;
+  place-items: center;
+  height: 12rem;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.scans .thumb img {
+  width: 11.5rem;
+  max-width: 100%;
+  height: 11.5rem;
+}
+
+.thumb > div {
+  width: 100%;
+  height: 100%;
+}
+
+.thumb[data-turn='90'] img {
+  transform: rotate(90deg);
+}
+
+.thumb[data-turn='180'] img {
+  transform: rotate(180deg);
+}
+
+.thumb[data-turn='270'] img {
+  transform: rotate(270deg);
+}
+
+.thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+
+.thumbs li {
+  cursor: grab;
+}
+
+.thumbs .row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--target), 1fr));
+  gap: 0.3rem;
+}
+
+.thumbs .icon-button {
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.thumbs .dragged {
+  border-style: dashed;
+  border-color: var(--ink);
+}
+
+.origin {
+  overflow-wrap: anywhere;
+}
+
+.organize-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.position {
+  width: 5.5rem;
+}
+
+@media (min-width: 48rem) {
+  .thumbs {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+
+  .organize-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 0.75rem;
+    background: var(--bg);
+  }
+
+  /* What gets the focus must not hide under the bar. */
+  .thumbs :is(input, button) {
+    scroll-margin-top: 12rem;
+  }
+}
+
+.add-file {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+  border: 2px dashed var(--control);
+  border-radius: var(--radius);
+}
+
 .no-preview {
   display: grid;
   place-content: center;

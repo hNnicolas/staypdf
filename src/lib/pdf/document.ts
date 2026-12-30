@@ -79,13 +79,8 @@ export async function fromImages(pictures: Uint8Array[]): Promise<Uint8Array> {
   return write(doc);
 }
 
-/**
- * Sets page rotations and rewrites the whole file with only the objects still in use. The engine
- * saves incrementally, which leaves the previous text in the file: this is what makes an edit final.
- */
-export async function rotateAndClean(bytes: Uint8Array, rotations: Rotations): Promise<Uint8Array> {
-  const doc = await load(bytes);
-  for (const [page, angle] of Object.entries(rotations)) doc.getPage(Number(page)).setRotation(degrees(angle));
+/** Takes out the objects nothing leads to any more. */
+export function removeUnused(doc: PDFDocument): void {
   const { context } = doc;
   const reachable = new Set<string>();
   const stack: PDFObject[] = [context.trailerInfo.Root, context.trailerInfo.Info].filter(
@@ -110,5 +105,15 @@ export async function rotateAndClean(bytes: Uint8Array, rotations: Rotations): P
   for (const [ref] of context.enumerateIndirectObjects()) {
     if (!reachable.has(ref.toString())) context.delete(ref);
   }
+}
+
+/**
+ * Sets page rotations and rewrites the whole file with only the objects still in use. The engine
+ * saves incrementally, which leaves the previous text in the file: this is what makes an edit final.
+ */
+export async function rotateAndClean(bytes: Uint8Array, rotations: Rotations): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  for (const [page, angle] of Object.entries(rotations)) doc.getPage(Number(page)).setRotation(degrees(angle));
+  removeUnused(doc);
   return write(doc);
 }

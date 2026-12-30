@@ -5,6 +5,7 @@ const PAGES = [
   '',
   'edit/',
   'sign/',
+  'organize/',
   'compress/',
   'convert/',
   'to-images/',

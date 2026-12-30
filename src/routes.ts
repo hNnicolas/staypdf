@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE, isLocale, type Locale } from './i18n/locales';
 
 /** Tools that start from a PDF, in the order shown. */
-export const PDF_TOOLS = ['edit', 'sign', 'compress', 'convert', 'to-images', 'to-text', 'crop'] as const;
+export const PDF_TOOLS = ['edit', 'sign', 'organize', 'compress', 'convert', 'to-images', 'to-text', 'crop'] as const;
 export const TOOLS = [...PDF_TOOLS, 'to-pdf', 'scan', 'images'] as const;
 export const INFO_PAGES = ['questions', 'privacy', 'legal'] as const;
 

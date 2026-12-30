@@ -23,6 +23,10 @@ third party which font a document uses, so StayPDF uses a similar font and says 
 **The scan has no character recognition.** Good recognition needs large files per language. Rather than
 a poor result, the interface says that the text cannot be selected.
 
+**A removed page leaves the file.** Links, bookmarks, form fields and the reading structure can all keep a
+page alive inside a PDF after it is taken out of the list. They are cut first, then everything that nothing
+leads to is dropped. The tests look for the removed words in the raw file.
+
 **Cropping sets the visible area.** It is reversible and never damages a page. As the hidden part stays
 in the file, the interface says not to use it for private information.
 

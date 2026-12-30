@@ -19,6 +19,7 @@ import { isPdfTool, parsePath, pathFor, type PageId, type PdfToolId, type Route 
 const TOOL_SCREENS: Record<PdfToolId, ComponentType<{ file: PdfFile }>> = {
   edit: lazy(() => import('./features/edit/Edit')),
   sign: lazy(() => import('./features/sign/Sign')),
+  organize: lazy(() => import('./features/organize/Organize')),
   compress: lazy(() => import('./features/compress/Compress')),
   convert: lazy(() => import('./features/convert/Convert')),
   'to-images': lazy(() => import('./features/images/ToImages')),

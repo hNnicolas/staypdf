@@ -32,6 +32,14 @@ export interface CropRect {
   height: number;
 }
 
+/** A page of one of the files, both counted from 0. */
+export interface PageChoice {
+  source: number;
+  page: number;
+  /** Degrees added to the page, clockwise. */
+  turn: number;
+}
+
 /** `document` whitens the paper, `photo` keeps the picture as it is. */
 export type ScanLook = 'document' | 'photo';
 
@@ -69,6 +77,7 @@ export interface JobMap {
   sign: { input: { bytes: Uint8Array; stamps: Stamp[] }; output: Uint8Array };
   rotate: { input: { bytes: Uint8Array; rotations: Rotations }; output: Uint8Array };
   crop: { input: { bytes: Uint8Array; rects: CropRect[] }; output: Uint8Array };
+  organize: { input: { sources: Uint8Array[]; pages: PageChoice[] }; output: Uint8Array };
   findPage: { input: { picture: Blob }; output: FoundPage };
   straighten: { input: { picture: Blob; corners: Corners; look: ScanLook }; output: ScannedPage };
   images: { input: { pictures: Uint8Array[] }; output: Uint8Array };

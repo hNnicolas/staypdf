@@ -7,6 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Join several PDFs, then move, turn, remove or keep pages.
 - Convert Word, Excel, PowerPoint, text, Markdown, HTML and CSV files to PDF.
 - Get the text of a PDF, to copy it or save it as a `.txt` file.
 - Convert pictures, HEIC photos included, to PDF, JPG, PNG or WebP, and the pages of a PDF to pictures.
@@ -34,5 +35,5 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Removed
 
-- Merge, organize, black out and password tools, and the Mac app. Their code remains in
+- Black out and password tools, and the Mac app. Their code remains in
   the history of the repository.
