@@ -17,9 +17,14 @@ describe('catalogs', () => {
   for (const locale of LOCALE_CODES) {
     it(`${locale} has every text, with the same placeholders as English`, () => {
       const texts = catalog(locale) as Record<string, string>;
-      expect(Object.keys(texts).sort()).toEqual(Object.keys(en).sort());
+      const extra = Object.keys(texts).filter((key) => !(key in en));
+      const { pluralCategories } = new Intl.PluralRules(LOCALES[locale].tag).resolvedOptions();
+      if (!pluralCategories.includes('few')) expect(extra).toEqual([]);
+      for (const key of extra) expect(`${key.replace(/\.few$/, '')}.other` in en, key).toBe(true);
       for (const [key, text] of Object.entries(en)) {
-        expect(placeholders(texts[key]), `${locale} ${key}`).toEqual(placeholders(text));
+        // "One" also covers 21 in Russian: its number is written.
+        const found = placeholders(texts[key]).filter((name) => !(key.endsWith('.one') && name === 'count'));
+        expect(found, `${locale} ${key}`).toEqual(placeholders(text));
         expect(texts[key]?.trim(), `${locale} ${key}`).not.toBe('');
       }
     });
@@ -44,6 +49,9 @@ describe('translator', () => {
     expect(english.plural('file.summary', 1, { name: 'a.pdf' })).toBe('a.pdf, 1 page');
     expect(english.plural('file.summary', 1200, { name: 'a.pdf' })).toBe('a.pdf, 1,200 pages');
     expect(french.plural('file.summary', 1200, { name: 'a.pdf' })).toMatch(/^a\.pdf, 1\s200 pages$/);
+    const pages = [1, 3, 5, 21].map((count) => translator('ru').plural('scan.pages', count));
+    expect(pages).toEqual(['1 страница', '3 страницы', '5 страниц', '21 страница']);
+    expect(translator('ja').plural('scan.pages', 1)).toBe('1 ページ');
     expect(formatSize(2_500_000, 'en')).toBe('2.5 MB');
     expect(formatSize(2_500_000, 'fr')).toMatch(/^2,5\sMo$/);
   });

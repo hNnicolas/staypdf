@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { useApp } from '../../app-context';
 import { links, site } from '../../config/site';
-import { LOCALES, LOCALE_CODES, type Locale } from '../../i18n';
+import type { Locale } from '../../i18n';
 import { pathFor, type PageId } from '../../routes';
 import { GitHubMark, Icon } from '../ui/Icon';
 import { Logo } from '../ui/Logo';
+import { LanguageMenu } from './LanguageMenu';
 import { PageLink } from './PageLink';
 import { ThemeSelect } from './ThemeSelect';
 
@@ -73,23 +74,9 @@ export function Header({ page, onLocale }: { page: PageId; onLocale: (locale: Lo
                 GitHub
               </a>
             </li>
-            {LOCALE_CODES.filter((code) => code !== locale).map((code) => (
-              <li key={code}>
-                <a
-                  href={pathFor(code, page)}
-                  hrefLang={LOCALES[code].tag}
-                  lang={LOCALES[code].tag}
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                    event.preventDefault();
-                    onLocale(code);
-                  }}
-                >
-                  <Icon name="globe" />
-                  {LOCALES[code].name}
-                </a>
-              </li>
-            ))}
+            <li>
+              <LanguageMenu key={screen} page={page} onLocale={onLocale} />
+            </li>
             <li>
               <ThemeSelect />
             </li>

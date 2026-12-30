@@ -1,6 +1,6 @@
 // Renders the icons and the sharing images from the favicon and the translated home title.
 import { chromium } from '@playwright/test';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = (file, encoding = 'utf8') => readFileSync(new URL(file, root), encoding);
@@ -30,10 +30,11 @@ await shot(
   512,
   'icon-maskable.png',
 );
-for (const locale of ['en', 'fr']) {
+const locales = readdirSync(new URL('src/i18n/', root)).flatMap((file) => /^(\w+)\.json$/.exec(file)?.[1] ?? []);
+for (const locale of locales) {
   const text = JSON.parse(read(`src/i18n/${locale}.json`));
   await shot(
-    `<div style="width:1200px;height:630px;box-sizing:border-box;padding:76px 90px;font-family:S;background:#fdfcf7;color:#1c1e2b;border-left:28px solid #26307f">
+    `<div lang="${locale}" style="width:1200px;height:630px;box-sizing:border-box;padding:76px 90px;font-family:S,system-ui,sans-serif;word-break:${locale === 'ko' ? 'keep-all' : 'normal'};background:#fdfcf7;color:#1c1e2b;border-left:28px solid #26307f">
       <div style="display:flex;align-items:center;gap:24px;font-size:52px;font-weight:700">${sized(88)}StayPDF</div>
       <p style="margin:64px 0 0;font-size:72px;line-height:1.08;font-weight:700;letter-spacing:-0.015em;color:#26307f">${text['home.title']}</p>
       <p style="margin:36px 0 0;font-size:36px;color:#4d5063">${text['home.lead']}</p></div>`,

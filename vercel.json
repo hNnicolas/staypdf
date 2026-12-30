@@ -8,7 +8,11 @@
     { "source": "/:tool(edit|sign|compress)/", "destination": "/en/:tool/", "permanent": true },
     { "source": "/:tool(merge|organize|redact|protect)/", "destination": "/en/", "permanent": false },
     { "source": "/fr/:tool(merge|organize|redact|protect)/", "destination": "/fr/", "permanent": false },
-    { "source": "/:lang(es|de|pt|ja|zh|ko)/:path*", "destination": "/en/", "permanent": false }
+    {
+      "source": "/:lang(es|de|pt|ja|zh|ko)/:tool(merge|organize|redact|protect)/",
+      "destination": "/:lang/",
+      "permanent": false
+    }
   ],
   "headers": [
     {
