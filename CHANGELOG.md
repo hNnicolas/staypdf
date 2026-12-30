@@ -3,13 +3,18 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
-## [1.0.0] - Unreleased
+## [1.1.0] - 2026-12-30
 
 ### Added
 
-- Save every tool on the device with one button, to use them all without internet.
-- Fill in the forms of a PDF, in any of the languages of the site.
 - Join several PDFs, then move, turn, remove or keep pages.
+- Fill in the forms of a PDF, in any of the languages of the site.
+- Save every tool on the device with one button, to use them all without internet.
+
+## [1.0.0] - 2026-12-30
+
+### Added
+
 - Convert Word, Excel, PowerPoint, text, Markdown, HTML and CSV files to PDF.
 - Get the text of a PDF, to copy it or save it as a `.txt` file.
 - Convert pictures, HEIC photos included, to PDF, JPG, PNG or WebP, and the pages of a PDF to pictures.
@@ -37,5 +42,5 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Removed
 
-- Black out and password tools, and the Mac app. Their code remains in
+- Merge, organize, black out and password tools, and the Mac app. Their code remains in
   the history of the repository.

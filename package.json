@@ -1,6 +1,6 @@
 {
   "name": "staypdf",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Free, open source PDF tools that run entirely in your browser. Your files stay with you.",
   "license": "MIT OR Apache-2.0",
@@ -38,6 +38,7 @@
     "fixtures": "node scripts/make-fixtures.mjs",
     "images": "node scripts/make-images.mjs",
     "icons": "node scripts/make-icons.ts && prettier --write src/components/ui/icon-paths.ts",
+    "release:notes": "node scripts/release-notes.ts",
     "check:licenses": "node scripts/check-licenses.ts"
   },
   "dependencies": {
