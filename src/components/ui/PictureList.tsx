@@ -17,7 +17,7 @@ interface Props<T extends Item> {
   onRemoved: () => void;
 }
 
-/** A picture the browser cannot show, such as HEIC outside Safari, is replaced by its name. */
+/** A picture the browser cannot show, such as HEIC in most of them, is replaced by its name. */
 function Preview({ src, label }: { src: string; label: string }) {
   const [broken, setBroken] = useState(false);
   if (!broken) return <img src={src} alt={label} loading="lazy" decoding="async" onError={() => setBroken(true)} />;

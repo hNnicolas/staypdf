@@ -1,6 +1,7 @@
 dist
 engine
 src/engine/pkg
+src/engine/heic
 public/pdfjs
 pnpm-lock.yaml
 tests/fixtures

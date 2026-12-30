@@ -1,5 +1,6 @@
 import { JobError, type ConvertedPicture, type JobMap } from '../pdf/jobs';
 import { PICTURE_QUALITY, PICTURE_TYPES } from './formats';
+import { openPicture } from './open';
 
 /** What every iPhone can draw. */
 const SAFE_PIXELS = 4096 * 4096;
@@ -27,7 +28,7 @@ function draw(bitmap: ImageBitmap, scale: number, opaque: boolean): OffscreenCan
 
 /** Drawn again from its pixels: upright, and without the place, date and camera stored in the file. */
 export async function convertPicture({ picture, format }: JobMap['picture']['input']): Promise<ConvertedPicture> {
-  const bitmap = await createImageBitmap(picture).catch(() => {
+  const { bitmap } = await openPicture(picture).catch(() => {
     throw new JobError('unreadable');
   });
   const type = PICTURE_TYPES[format === 'pdf' ? (LOSSLESS.includes(picture.type) ? 'png' : 'jpg') : format];

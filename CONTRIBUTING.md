@@ -37,4 +37,4 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm check:lice
 pnpm build && pnpm test:e2e
 ```
 
-If you changed `engine/`: `cargo test --workspace && cargo clippy --workspace`, then `pnpm engine`.
+If you changed `engine/`: `cargo test --workspace && cargo clippy --workspace`, then `pnpm engine` and `pnpm heic`.

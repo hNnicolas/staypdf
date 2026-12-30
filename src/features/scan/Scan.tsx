@@ -68,7 +68,7 @@ export function Scan() {
     runJob('findPage', { picture: next }).then(
       (found) => {
         if (!alive) return;
-        setShot({ picture: next, url: urlOf(next), ...found });
+        setShot({ url: urlOf(found.picture), ...found });
         setQueue((all) => all.slice(1));
       },
       (problem) => {
