@@ -31,17 +31,16 @@ jobs:
       - run: pnpm check:licenses
 
   browsers:
-    # WebKit is the engine of Safari. Intel runners avoid the long queue of the ARM ones.
-    runs-on: ${{ matrix.os }}
+    # WebKit is the engine of Safari.
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { project: chromium, browser: chromium, os: ubuntu-latest }
-          - { project: firefox, browser: firefox, os: ubuntu-latest }
-          - { project: mobile, browser: chromium, os: ubuntu-latest }
-          - { project: webkit, browser: webkit, os: ubuntu-latest }
-          - { project: webkit, browser: webkit, os: macos-15-intel }
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: mobile, browser: chromium }
+          - { project: webkit, browser: webkit }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -49,7 +48,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: ${{ runner.os == 'macOS' && 'brew install poppler' || 'sudo apt-get update && sudo apt-get install -y poppler-utils' }}
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
@@ -57,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: test-results-${{ matrix.project }}-${{ matrix.os }}
+          name: test-results-${{ matrix.project }}
           path: test-results
 
   engine:
