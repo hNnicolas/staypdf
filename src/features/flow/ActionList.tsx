@@ -11,7 +11,7 @@ export function ActionList({ tools }: { tools: readonly ToolId[] }) {
         <li key={id}>
           <PageLink to={id} className="action">
             <span className="action-icon">
-              <Icon name={id} size={30} />
+              <Icon name={id} size={34} />
             </span>
             <span>
               <span className="action-name">{t(`tool.${id}.name`)}</span>

@@ -35,6 +35,7 @@
     "test:e2e": "playwright test",
     "fixtures": "node scripts/make-fixtures.mjs",
     "images": "node scripts/make-images.mjs",
+    "icons": "node scripts/make-icons.ts && prettier --write src/components/ui/icon-paths.ts",
     "check:licenses": "node scripts/check-licenses.ts"
   },
   "dependencies": {
@@ -43,7 +44,6 @@
     "@fontsource/schibsted-grotesk": "^6.0.1",
     "@neslinesli93/qpdf-wasm": "0.3.1",
     "fflate": "^0.8.4",
-    "lucide-react": "1.96.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -51,7 +51,9 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@phosphor-icons/core": "^2.1.1",
     "@playwright/test": "^1.66.1",
+    "@primer/octicons": "^19.44.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

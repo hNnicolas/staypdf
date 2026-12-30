@@ -2,7 +2,7 @@ import { useApp } from '../app-context';
 import { PageLink } from '../components/layout/PageLink';
 import { Heading } from '../components/ui/Heading';
 import { HeroArt } from '../components/ui/HeroArt';
-import { Icon } from '../components/ui/Icon';
+import { GitHubMark, Icon } from '../components/ui/Icon';
 import { links, site } from '../config/site';
 import { ActionList } from '../features/flow/ActionList';
 import { FileDrop } from '../features/flow/FileDrop';
@@ -37,7 +37,7 @@ export function Home() {
       <section className="band" aria-labelledby="project-title">
         <div className="wrap">
           <span className="band-icon">
-            <Icon name="code" size={56} />
+            <GitHubMark size={56} />
           </span>
           <div className="band-text">
             <h2 id="project-title">{t('project.title')}</h2>

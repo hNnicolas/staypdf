@@ -1,5 +1,6 @@
 :root {
   --bg: #fdfcf7;
+  --mark: #000;
   --panel: #ffffff;
   --ink: #26307f;
   --on-ink: #ffffff;
@@ -25,6 +26,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #14162a;
+    --mark: #fff;
     --panel: #1e2140;
     --ink: #aeb8ff;
     --on-ink: #14162a;
@@ -47,6 +49,7 @@
 /* Same values as above, for a choice made by hand. */
 :root[data-theme='dark'] {
   --bg: #14162a;
+  --mark: #fff;
   --panel: #1e2140;
   --ink: #aeb8ff;
   --on-ink: #14162a;
@@ -567,7 +570,11 @@ svg {
 }
 
 .band-icon {
-  color: var(--ink);
+  display: grid;
+}
+
+.github-mark {
+  color: var(--mark);
 }
 
 .band-text {
