@@ -330,7 +330,9 @@ function styles(): string {
  * scripts or loading anything it names.
  */
 export async function documentFromHtml(html: string): Promise<WebDocument> {
-  const page = new DOMParser().parseFromString(html, 'text/html');
+  // Safari reads the styles even here, and the security policy refuses them.
+  const plain = html.replace(/<style\b[\s\S]*?<\/style\s*>/gi, '');
+  const page = new DOMParser().parseFromString(plain, 'text/html');
   const { pictures, skipped } = await readPictures(page);
   const writer = new Writer(pictures);
   const body = writer.write(page.body);
