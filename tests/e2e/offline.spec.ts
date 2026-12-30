@@ -1,3 +1,4 @@
+import type { Route } from '@playwright/test';
 import { letter } from '../fixtures/office';
 import { PDF_TOOLS } from '../../src/routes';
 import { add, download, expect, expectAccessible, fixture, openTool, pdftotext, test } from './helpers';
@@ -71,4 +72,33 @@ test('offline: the download can be stopped, and says when it fails', async ({ pa
     return files.filter(({ size }, index) => sizes[index] !== size).map(({ url }) => url);
   });
   expect(cut).toEqual([]);
+  // The host redirects addresses without an extension.
+  const urls = await page.evaluate(async () => (await (await fetch('/offline.json')).json()) as { url: string }[]);
+  expect(urls.filter(({ url }) => !/\.\w+$/.test(url))).toEqual([]);
+});
+
+test('offline: saving every tool works for someone who came before an update', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright only replaces a service worker in Chromium');
+  const older = async (route: Route) => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace(/'staypdf-\w+'/, "'staypdf-older'")
+      .replace(/const ASSETS = .*/, 'const ASSETS = new Set();');
+    await route.fulfill({ response, body });
+  };
+  await context.route('**/sw.js', older);
+  await page.goto('/en/');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  expect(await page.evaluate(() => caches.keys())).toEqual(['staypdf-older']);
+
+  await context.unroute('**/sw.js', older);
+  await page.reload();
+  const panel = page.getByRole('group', { name: 'Use all the tools without internet' });
+  await panel.getByRole('button', { name: /^Save all the tools \(\d/ }).click();
+  await expect(panel.getByText('All the tools are saved on this device.')).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => caches.keys())).not.toContain('staypdf-older');
 });

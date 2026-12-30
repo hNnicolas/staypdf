@@ -184,7 +184,8 @@ const shell = [
   '/manifest.webmanifest',
   '/offline.json',
 ];
-const assets = files.filter((file) => /^\/(assets|pdfjs)\//.test(file) && !shell.includes(file));
+// Licence texts have no extension: no tool reads them, and the host redirects their address.
+const assets = files.filter((file) => /^\/(assets|pdfjs)\/.*\.\w+$/.test(file) && !shell.includes(file));
 const sizes = assets.map((file) => ({ url: file, size: statSync(join(dist, file)).size }));
 writeFileSync(join(dist, 'offline.json'), JSON.stringify(sizes.sort((a, b) => b.size - a.size)));
 const version = createHash('sha256');
