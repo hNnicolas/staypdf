@@ -31,7 +31,7 @@ jobs:
       - run: pnpm check:licenses
 
   browsers:
-    # macOS runs the real Safari engine that phones and Macs use.
+    # WebKit is the engine of Safari. Intel runners avoid the long queue of the ARM ones.
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -40,7 +40,8 @@ jobs:
           - { project: chromium, browser: chromium, os: ubuntu-latest }
           - { project: firefox, browser: firefox, os: ubuntu-latest }
           - { project: mobile, browser: chromium, os: ubuntu-latest }
-          - { project: webkit, browser: webkit, os: macos-latest }
+          - { project: webkit, browser: webkit, os: ubuntu-latest }
+          - { project: webkit, browser: webkit, os: macos-15-intel }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -56,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: test-results-${{ matrix.project }}
+          name: test-results-${{ matrix.project }}-${{ matrix.os }}
           path: test-results
 
   engine:
