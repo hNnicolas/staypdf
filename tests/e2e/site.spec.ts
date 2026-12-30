@@ -1,3 +1,4 @@
+import { LOCALE_CODES } from '../../src/i18n/locales';
 import { expect, expectAccessible, expectFits, test } from './helpers';
 
 const PAGES = [
@@ -47,7 +48,7 @@ test('pages are complete before any script runs', async ({ request }) => {
   expect(html).toMatch(/<h1[^>]*>Signer un PDF<\/h1>/);
   expect(html).not.toMatch(/ style="/);
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(PAGES.length * 2);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(PAGES.length * LOCALE_CODES.length);
 });
 
 test('structured data says what the page says', async ({ page }) => {
@@ -78,6 +79,8 @@ test('the whole path to a tool works with the keyboard', async ({ page, browserN
 test('the language changes without losing the page', async ({ page, isMobile }) => {
   await page.goto('/en/compress/');
   if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  await page.locator('summary', { hasText: 'English' }).click();
+  await expectAccessible(page);
   await page.getByRole('link', { name: 'Français' }).click();
   await expect(page).toHaveURL(/\/fr\/compress\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alléger un PDF');
@@ -86,6 +89,26 @@ test('the language changes without losing the page', async ({ page, isMobile }) 
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make a PDF lighter');
 });
+
+for (const { code, title } of [
+  { code: 'es', title: /^Corrija y firme/ },
+  { code: 'pt', title: /^Corrija e assine/ },
+  { code: 'de', title: /^PDFs korrigieren/ },
+  { code: 'ru', title: /^Исправляйте/ },
+  { code: 'zh', title: /^修改并签署/ },
+  { code: 'ja', title: /^PDF をどこにも/ },
+  { code: 'ko', title: /^PDF를 어디에도/ },
+]) {
+  test(`${code}: pages are translated and fit the screen`, async ({ page }) => {
+    await page.goto(`/${code}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expectAccessible(page);
+    for (const address of ['', 'sign/', 'images/', 'scan/', 'legal/']) {
+      await page.goto(`/${code}/${address}`);
+      await expectFits(page);
+    }
+  });
+}
 
 test('the colours chosen by hand are kept', async ({ page, isMobile }) => {
   await page.goto('/en/');

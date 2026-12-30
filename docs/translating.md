@@ -21,5 +21,5 @@ The menu, addresses, sitemap and search tags follow by themselves.
 - Translate the meaning. Text about the signature must stay exact: it is visual, has no certificate,
   and we promise nothing about its legal value.
 - Titles that start with `seo.` have at most 65 characters, descriptions 160.
-- Keys that end in `.one` and `.other` are the singular and plural. Languages with more forms need a
-  small change in `src/i18n/index.ts`: say so in your pull request.
+- Keys that end in `.one` and `.other` are the singular and plural. Languages with a form for
+  small numbers, such as Russian, add a `.few` key.

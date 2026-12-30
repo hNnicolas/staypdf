@@ -32,8 +32,9 @@ Free, open source, in your browser. Nothing is uploaded.
 
 <img src="docs/scan.jpg" width="260" align="right" alt="Placing the four corners on a photographed paper, on a phone" />
 
-It works on phones, tablets and computers, with a keyboard or a screen reader, in English and French,
-and offline once a tool has been used.
+It works on phones, tablets and computers, with a keyboard or a screen reader, in nine languages
+(English, French, Spanish, Portuguese, German, Russian, Chinese, Japanese and Korean), and offline once a
+tool has been used.
 
 ### Limits
 

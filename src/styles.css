@@ -401,6 +401,61 @@ svg {
   }
 }
 
+.languages {
+  position: relative;
+}
+
+.languages summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--target);
+  cursor: pointer;
+  list-style: none;
+}
+
+.languages summary::-webkit-details-marker {
+  display: none;
+}
+
+.languages ul {
+  padding: 0;
+  list-style: none;
+}
+
+.languages li a {
+  width: 100%;
+}
+
+@media (min-width: 72rem) {
+  .languages ul {
+    position: absolute;
+    z-index: 5;
+    inset-inline-start: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 71.99rem) {
+  .languages ul {
+    padding-inline-start: 1.9rem;
+  }
+}
+
+:lang(ko) {
+  word-break: keep-all;
+}
+
+:lang(ja) {
+  word-break: auto-phrase;
+}
+
 .foot {
   border-top: 1px solid var(--line);
 }

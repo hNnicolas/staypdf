@@ -5,7 +5,7 @@ export * from './locales';
 
 export type Key = keyof typeof en;
 export type Messages = Record<Key, string>;
-/** Keys that exist as `<base>.one` and `<base>.other`. */
+/** Keys that exist as `<base>.one` and `<base>.other`. A language may add `.few`, as Russian does. */
 export type PluralKey = {
   [K in Key]: K extends `${infer Base}.one` ? (`${Base}.other` extends Key ? Base : never) : never;
 }[Key];
@@ -42,8 +42,10 @@ export function createTranslator(locale: Locale, messages: Messages): Translate 
     });
   };
   return Object.assign(translate, {
-    plural: (key: PluralKey, count: number, vars?: Vars) =>
-      translate(`${key}.${rules.select(count) === 'one' ? 'one' : 'other'}` as Key, { ...vars, count }),
+    plural: (key: PluralKey, count: number, vars?: Vars) => {
+      const form = `${key}.${rules.select(count)}`;
+      return translate((form in messages ? form : `${key}.other`) as Key, { ...vars, count });
+    },
   });
 }
 
