@@ -27,6 +27,7 @@
     "build:release": "STAYPDF_RELEASE=1 pnpm build",
     "preview": "vite preview --port 4173 --strictPort",
     "engine": "sh scripts/build-engine.sh",
+    "heic": "sh scripts/build-heic.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

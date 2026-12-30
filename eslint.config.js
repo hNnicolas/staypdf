@@ -5,7 +5,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'engine', 'src/engine/pkg', 'public/pdfjs', 'test-results', 'playwright-report'],
+    ignores: [
+      'dist',
+      'engine',
+      'src/engine/pkg',
+      'src/engine/heic',
+      'public/pdfjs',
+      'test-results',
+      'playwright-report',
+    ],
   },
   {
     files: ['**/*.{ts,tsx}'],

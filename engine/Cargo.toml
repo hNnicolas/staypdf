@@ -8,6 +8,7 @@ members = [
   "crates/p2d-writers",
   "crates/p2d-engine",
   "crates/staypdf-wasm",
+  "crates/staypdf-heic",
 ]
 exclude = ["vendor/hayro"]
 
@@ -52,6 +53,10 @@ opt-level = "s"
 lto = true
 panic = "abort"
 strip = "symbols"
+
+# Decoding a photo is slow enough to prefer speed over size.
+[profile.release-wasm.package.heifer-hevc-dec]
+opt-level = 3
 
 # Local renderer patch from upstream: adds `RenderSettings::skip_text` (see vendor/hayro/Cargo.toml).
 [patch."https://github.com/LaurenzV/hayro"]

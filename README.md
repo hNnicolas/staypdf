@@ -44,8 +44,7 @@ and offline once a tool has been used.
 - The signature is visual, without a certificate. Some documents need a qualified electronic
   signature.
 - Cropping hides what is cut off, it does not erase it.
-- HEIC photos only open in browsers that can read them, such as Safari. WebP can be written by most
-  browsers, but not by all versions of Safari.
+- WebP pictures can be written by most browsers, but not by all versions of Safari.
 - Word documents need a second look: a PDF does not say what is a paragraph or a table.
 - Very large files are limited by the memory of the device.
 
@@ -73,8 +72,9 @@ pnpm test       # unit tests (needs poppler and unzip)
 pnpm test:e2e   # Chromium, Firefox, WebKit and a phone, on the built site
 ```
 
-The text engine is already compiled in `src/engine/pkg`. Rebuilding it with `pnpm engine` needs Rust,
-its `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.129.
+The text engine and the HEIC reader are already compiled in `src/engine`. Rebuilding them with
+`pnpm engine` and `pnpm heic` needs Rust, its `wasm32-unknown-unknown` target and `wasm-bindgen-cli`
+0.2.129.
 
 ### Publish your own copy
 

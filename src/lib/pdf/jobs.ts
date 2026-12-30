@@ -36,6 +36,8 @@ export interface CropRect {
 export type ScanLook = 'document' | 'photo';
 
 export interface FoundPage {
+  /** The photo, in a format the page can show. */
+  picture: Blob;
   corners: Corners;
   look: ScanLook;
 }
