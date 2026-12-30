@@ -26,8 +26,9 @@ Free, open source, in your browser. Nothing is uploaded.
 | **Make lighter**        | Three levels. Photos and scans shrink, the text stays selectable, and you see the real sizes.                               |
 | **Convert to Word**     | A `.docx` file, either with the same look or with text that is easier to rewrite.                                           |
 | **Convert to pictures** | Each page as a JPG, PNG or WebP, for a screen or for printing.                                                              |
+| **Get the text**        | The words of a PDF, to copy or to save as `.txt`.                                                                           |
 | **Crop the pages**      | Drag the frame or type margins in millimetres.                                                                              |
-| **Convert to PDF**      | Word, Excel, PowerPoint, text or CSV files to PDF.                                                                          |
+| **Convert to PDF**      | Word, Excel, PowerPoint, text, Markdown, HTML or CSV files to PDF.                                                          |
 | **Scan a paper**        | Take a photo with a phone, a tablet or a webcam. The paper is found, straightened and whitened. Several pages make one PDF. |
 | **Convert pictures**    | JPG, PNG, WebP or GIF to one PDF, or to JPG, PNG or WebP. The place and date stored in a photo are not copied.              |
 
@@ -51,6 +52,9 @@ tool has been used.
 - Documents converted to PDF use free fonts of the same width as those of Microsoft, so line and page
   breaks can move. Files older than Office 2007 (`.doc`, `.xls`, `.ppt`) and files with a password
   are refused, with an explanation. Thai, Arabic and other scripts without a font here are reported.
+- From a web page or Markdown, the text, headings, lists, tables and pictures stored in the file are kept.
+  The design is not, and pictures on the internet are not fetched.
+- The text of a PDF comes line by line: columns and tables may need to be put back in order.
 - Very large files are limited by the memory of the device.
 
 <br clear="right" />

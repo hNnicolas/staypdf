@@ -828,6 +828,12 @@ fieldset legend {
   background: var(--panel);
 }
 
+.text-area {
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .check {
   display: flex;
   align-items: center;

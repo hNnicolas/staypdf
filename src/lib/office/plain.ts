@@ -4,7 +4,7 @@ const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const TYPES = 'application/vnd.openxmlformats-officedocument';
 
-const escape = (text: string) =>
+export const escape = (text: string) =>
   text
     // Characters XML refuses.
     // eslint-disable-next-line no-control-regex
@@ -13,18 +13,17 @@ const escape = (text: string) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-function archive(parts: Record<string, string>): Uint8Array {
-  return zipSync(Object.fromEntries(Object.entries(parts).map(([name, xml]) => [name, strToU8(XML + xml)])), {
-    level: 1,
-  });
+export function archive(parts: Record<string, string>, media: Record<string, Uint8Array> = {}): Uint8Array {
+  const files = Object.entries(parts).map(([name, xml]) => [name, strToU8(XML + xml)]);
+  return zipSync({ ...Object.fromEntries(files), ...media }, { level: 1 });
 }
 
-function wrapper(main: string, type: string, others: Record<string, string> = {}): Record<string, string> {
+export function wrapper(main: string, type: string, others: Record<string, string> = {}): Record<string, string> {
   const overrides = Object.entries({ [main]: type, ...others })
     .map(([name, kind]) => `<Override PartName="/${name}" ContentType="${TYPES}.${kind}+xml"/>`)
     .join('');
   return {
-    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${overrides}</Types>`,
+    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/>${overrides}</Types>`,
     '_rels/.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${OFFICE}/officeDocument" Target="${main}"/></Relationships>`,
   };
 }

@@ -71,7 +71,7 @@ function openArchive(bytes: Uint8Array): OfficeSource {
   return { bytes: source, format, fonts: fontsFor(text, names, format), missing: missesFont(text) };
 }
 
-function decode(bytes: Uint8Array): string {
+export function decode(bytes: Uint8Array): string {
   try {
     const utf16 = bytes[0] === 0xff && bytes[1] === 0xfe;
     return new TextDecoder(utf16 ? 'utf-16le' : 'utf-8', { fatal: true }).decode(bytes);

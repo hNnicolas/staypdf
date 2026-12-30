@@ -22,6 +22,7 @@ const TOOL_SCREENS: Record<PdfToolId, ComponentType<{ file: PdfFile }>> = {
   compress: lazy(() => import('./features/compress/Compress')),
   convert: lazy(() => import('./features/convert/Convert')),
   'to-images': lazy(() => import('./features/images/ToImages')),
+  'to-text': lazy(() => import('./features/text/ToText')),
   crop: lazy(() => import('./features/crop/Crop')),
 };
 

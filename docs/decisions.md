@@ -41,6 +41,10 @@ only, then kept. The result is faithful for letters, tables and slides, less so 
 layouts, and the interface asks to look through it. Text and CSV files are turned into a small Word or
 Excel file first, so there is a single path to test.
 
+**Web pages keep their text, not their design.** Drawing a page as a browser does would need its styles,
+its scripts and everything it links to. The file is read without running or fetching anything, and its
+headings, lists, tables and embedded pictures become a simple document. Markdown takes the same path.
+
 **Fonts of the same width.** Carlito, Arimo, Tinos, Cousine and Caladea stand in for Calibri, Arial,
 Times New Roman, Courier New and Cambria. Only the families a document names are downloaded, and the
 Chinese, Japanese and Korean ones only when it contains such letters.

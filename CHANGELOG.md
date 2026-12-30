@@ -7,7 +7,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
-- Convert Word, Excel, PowerPoint, text and CSV files to PDF.
+- Convert Word, Excel, PowerPoint, text, Markdown, HTML and CSV files to PDF.
+- Get the text of a PDF, to copy it or save it as a `.txt` file.
 - Convert pictures, HEIC photos included, to PDF, JPG, PNG or WebP, and the pages of a PDF to pictures.
 - Spanish, Portuguese (Brazil), German, Russian, Chinese (simplified), Japanese and Korean.
 - Convert to Word, with the same look or with text that is easier to rewrite.
