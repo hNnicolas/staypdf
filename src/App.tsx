@@ -1,177 +1,143 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { AppContext, type AppState, type PdfFile } from './components/context';
-import { Icon } from './components/Icon';
-import { LANG_TAGS, loadCatalog, translator, type Locale } from './i18n';
-import { LanguageMenu } from './components/LanguageMenu';
-import { Offline } from './components/Offline';
-import { requestHeadingFocus, takeHeadingFocus } from './focus';
-import { parsePath, pathFor, seoKeys, TOOLS, type Route, type ToolId } from './routes';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { AppContext, type AppState, type PdfFile } from './app-context';
+import { Footer } from './components/layout/Footer';
+import { Header } from './components/layout/Header';
+import { Progress } from './components/ui/Progress';
+import { Images } from './features/images/Images';
+import { Scan } from './features/scan/Scan';
+import { LOCALES, loadCatalog, translator, type Locale } from './i18n';
+import { Choose } from './pages/Choose';
+import { Home } from './pages/Home';
+import { Legal } from './pages/Legal';
+import { NotFound } from './pages/NotFound';
+import { Privacy } from './pages/Privacy';
+import { Questions } from './pages/Questions';
+import { ToolStart } from './pages/ToolStart';
+import { isPdfTool, parsePath, pathFor, type PageId, type PdfToolId, type Route } from './routes';
 
-const screens: Record<ToolId, ReturnType<typeof lazy>> = {
-  edit: lazy(() => import('./tools/Edit')),
-  sign: lazy(() => import('./tools/Sign')),
-  compress: lazy(() => import('./tools/Compress')),
-  merge: lazy(() => import('./tools/Merge')),
-  organize: lazy(() => import('./tools/Organize')),
-  redact: lazy(() => import('./tools/Redact')),
-  protect: lazy(() => import('./tools/Protect')),
+const TOOL_SCREENS: Record<PdfToolId, ComponentType<{ file: PdfFile }>> = {
+  edit: lazy(() => import('./features/edit/Edit')),
+  sign: lazy(() => import('./features/sign/Sign')),
+  compress: lazy(() => import('./features/compress/Compress')),
+  convert: lazy(() => import('./features/convert/Convert')),
+  'to-images': lazy(() => import('./features/images/ToImages')),
+  crop: lazy(() => import('./features/crop/Crop')),
 };
 
-const SOURCE_URL = 'https://github.com/hNnicolas/staypdf';
-
-const withCatalog = (locale: Locale) =>
-  loadCatalog(locale).catch(() => {
-    // Offline and never fetched: the screen falls back to English rather than not changing.
-  });
-
-function setMeta(selector: string, attribute: string, value: string) {
-  document.head.querySelector(selector)?.setAttribute(attribute, value);
+function Screen({ page, file }: { page: PageId; file: PdfFile | null }) {
+  if (isPdfTool(page)) {
+    if (!file) return <ToolStart key={page} tool={page} />;
+    const Tool = TOOL_SCREENS[page];
+    return <Tool key={`${page}-${file.id}-${file.name}`} file={file} />;
+  }
+  switch (page) {
+    case 'home':
+      return file ? <Choose file={file} /> : <Home />;
+    case 'scan':
+      return <Scan />;
+    case 'images':
+      return <Images />;
+    case 'questions':
+      return <Questions />;
+    case 'privacy':
+      return <Privacy />;
+    case 'legal':
+      return <Legal />;
+    case 'notFound':
+      return <NotFound />;
+  }
 }
 
-export function App() {
-  const [route, setRoute] = useState<Route>(() => parsePath(location.pathname));
+export function App({ initial }: { initial: Route }) {
+  const [route, setRoute] = useState(initial);
   const [file, setFile] = useState<PdfFile | null>(null);
-  const firstRender = useRef(true);
-  const t = useMemo(() => translator(route.locale), [route.locale]);
+  const unsaved = useRef(false);
+  const current = useRef(initial);
+  const { locale, page } = route;
+  const t = useMemo(() => translator(locale), [locale]);
 
-  const navigate = useCallback((next: Route) => {
-    const path = pathFor(next.locale, next.tool);
-    void withCatalog(next.locale).then(() => {
+  const setUnsaved = useCallback((value: boolean) => {
+    unsaved.current = value;
+  }, []);
+
+  const show = useCallback((next: Route) => {
+    current.current = next;
+    setRoute(next);
+  }, []);
+
+  const mayLeave = useCallback(() => !unsaved.current || window.confirm(t('leave.confirm')), [t]);
+
+  const go = useCallback(
+    (to: PageId, next?: PdfFile | null) => {
+      if (!mayLeave()) return;
+      unsaved.current = false;
+      if (next !== undefined) setFile(next);
+      const path = pathFor(locale, to);
       if (path !== location.pathname) history.pushState(null, '', path);
-      setRoute(next);
-    });
-  }, []);
+      show({ locale, page: to });
+    },
+    [locale, mayLeave, show],
+  );
 
-  useEffect(() => {
-    const onPop = () => {
-      const next = parsePath(location.pathname);
-      void withCatalog(next.locale).then(() => setRoute(next));
-    };
-    addEventListener('popstate', onPop);
-    return () => removeEventListener('popstate', onPop);
-  }, []);
-
-  useEffect(() => {
-    const { title, description } = seoKeys(route.tool);
-    document.documentElement.lang = LANG_TAGS[route.locale];
-    if (__DESKTOP__) localStorage.setItem('locale', route.locale);
-    document.title = t(title);
-    setMeta('meta[name="description"]', 'content', t(description));
-    setMeta('link[rel="canonical"]', 'href', new URL(pathFor(route.locale, route.tool), location.origin).href);
-    if (firstRender.current) {
-      firstRender.current = false;
+  /** The catalog is loaded first, so the open file and the screen are kept. */
+  async function changeLocale(next: Locale) {
+    if (next === locale || !mayLeave()) return;
+    const path = pathFor(next, page);
+    try {
+      await loadCatalog(next);
+    } catch {
+      location.href = path;
       return;
     }
-    window.scrollTo(0, 0);
-    requestHeadingFocus();
-  }, [route, t]);
-
-  const state: AppState = useMemo(
-    () => ({ locale: route.locale, t, file, setFile, go: (tool) => navigate({ locale: route.locale, tool }) }),
-    [route.locale, t, file, navigate],
-  );
-
-  const link = (locale: Locale, tool: ToolId | null) => ({
-    href: pathFor(locale, tool),
-    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-      event.preventDefault();
-      navigate({ locale, tool });
-    },
-  });
-
-  const Screen = route.tool ? screens[route.tool] : null;
-
-  return (
-    <AppContext.Provider value={state}>
-      <a className="skip" href="#main">
-        {t('app.skip')}
-      </a>
-      <header className="top">
-        <a className="brand" {...link(route.locale, null)}>
-          <span className="brand-mark" aria-hidden="true">
-            S
-          </span>
-          <span className="brand-name">StayPDF</span>
-        </a>
-        <LanguageMenu
-          current={route.locale}
-          t={t}
-          href={(locale) => pathFor(locale, route.tool)}
-          onPick={(locale, event) => link(locale, route.tool).onClick(event)}
-        />
-      </header>
-      <main id="main" tabIndex={-1}>
-        {Screen ? (
-          <Suspense
-            fallback={
-              <p className="loading" role="status">
-                {t('progress.working')}
-              </p>
-            }
-          >
-            <Screen />
-          </Suspense>
-        ) : (
-          home()
-        )}
-      </main>
-      <footer className="foot">
-        <p>{t('footer.privacy')}</p>
-        <p>
-          <a href={SOURCE_URL} rel="noopener">
-            {t('footer.source')}
-          </a>{' '}
-          ·{' '}
-          <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`} rel="noopener">
-            {t('footer.licenses')}
-          </a>
-        </p>
-      </footer>
-    </AppContext.Provider>
-  );
-
-  function home() {
-    const makeLink = link;
-    return (
-      <>
-        <section className="hero" aria-labelledby="home-title">
-          <h1 id="home-title" tabIndex={-1} ref={takeHeadingFocus}>
-            {t('home.title')}
-          </h1>
-          <p className="lead">{t('home.lead')}</p>
-          <p className="tagline">{t('app.tagline')}</p>
-        </section>
-        <section aria-labelledby="tools-title">
-          <h2 id="tools-title">{t('home.toolsHeading')}</h2>
-          <ul className="tools">
-            {TOOLS.map((id) => (
-              <li key={id} className={id === 'edit' ? 'tool tool-main' : 'tool'}>
-                <a {...makeLink(route.locale, id)}>
-                  <Icon name={id} size={id === 'edit' ? 32 : 26} />
-                  <span className="tool-name">{t(`tool.${id}.name`)}</span>
-                  <span className="tool-short">{t(`tool.${id}.short`)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="promise" aria-labelledby="promise-title">
-          <h2 id="promise-title">{t('home.promiseHeading')}</h2>
-          <ol>
-            <li>{t('home.promise1')}</li>
-            <li>{t('home.promise2')}</li>
-            <li>{t('home.promise3')}</li>
-          </ol>
-          <p>
-            {t('home.openSource')}{' '}
-            <a href={SOURCE_URL} rel="noopener">
-              {t('home.viewCode')}
-            </a>
-          </p>
-        </section>
-        {!__DESKTOP__ && <Offline />}
-      </>
-    );
+    history.pushState(null, '', path);
+    show({ locale: next, page });
   }
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parsePath(location.pathname);
+      if (!mayLeave()) {
+        history.pushState(null, '', pathFor(current.current.locale, current.current.page));
+        return;
+      }
+      unsaved.current = false;
+      void loadCatalog(next.locale).then(() => show(next));
+    };
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (unsaved.current) event.preventDefault();
+    };
+    // A file dropped next to the drop zone must not replace the page.
+    const keepPage = (event: DragEvent) => event.preventDefault();
+    addEventListener('popstate', onPopState);
+    addEventListener('beforeunload', onBeforeUnload);
+    addEventListener('dragover', keepPage);
+    addEventListener('drop', keepPage);
+    return () => {
+      removeEventListener('popstate', onPopState);
+      removeEventListener('beforeunload', onBeforeUnload);
+      removeEventListener('dragover', keepPage);
+      removeEventListener('drop', keepPage);
+    };
+  }, [mayLeave, show]);
+
+  useEffect(() => {
+    document.documentElement.lang = LOCALES[locale].tag;
+    document.title = t(`seo.${page}.title`);
+  }, [locale, page, t]);
+
+  const state = useMemo<AppState>(() => ({ locale, t, file, go, setUnsaved }), [locale, t, file, go, setUnsaved]);
+  return (
+    <AppContext value={state}>
+      <a className="skip" href="#main">
+        {t('nav.skip')}
+      </a>
+      <Header page={page} onLocale={(next) => void changeLocale(next)} />
+      <main id="main" tabIndex={-1} className={page === 'home' && !file ? undefined : 'wrap screen'}>
+        <Suspense fallback={<Progress />}>
+          <Screen page={page} file={file} />
+        </Suspense>
+      </main>
+      <Footer />
+    </AppContext>
+  );
 }

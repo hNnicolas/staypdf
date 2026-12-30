@@ -1,10 +1,10 @@
-//! Narrow browser API of the text correction engine: open, view, preview, save.
+//! Narrow browser API of the PDF engine: open, view, preview and save corrections, convert to Word.
 //! Errors are stable codes; the interface translates them.
 
 use std::sync::{Arc, Mutex};
 
-use p2d_engine::{EditablePdf, LineEdit, open_for_editing, save_line_edits};
-use p2d_ir::RgbaColor;
+use p2d_engine::{EditablePdf, LineEdit, convert_pdf_never_fail, inspect_pdf_bytes, open_for_editing, save_line_edits};
+use p2d_ir::{OutputFormat, Params, Preset, Profile, RgbaColor};
 use p2d_layout::exact::EditableLine;
 use p2d_pdf::edit::EditError;
 use p2d_pdf::{HayroBackend, OpenError, PdfBackend};
@@ -139,12 +139,38 @@ pub fn preview(page_index: usize, edits_json: &str, dpi: f32) -> Result<Vec<u8>,
 pub fn save(edits_json: &str) -> Result<Vec<u8>, JsValue> {
     let edits = parse_edits(edits_json)?;
     let saved = with_session(|pdf| save_line_edits(pdf, &edits).map_err(|e| err(code(&e))))?;
-    let report = json!({ "lines": saved.lines, "reach": saved.reach }).to_string().into_bytes();
-    let mut out = Vec::with_capacity(4 + report.len() + saved.pdf.len());
-    out.extend_from_slice(&(report.len() as u32).to_le_bytes());
-    out.extend_from_slice(&report);
-    out.extend_from_slice(&saved.pdf);
-    Ok(out)
+    Ok(framed(&json!({ "lines": saved.lines, "reach": saved.reach }), &saved.pdf))
+}
+
+/// Converts a PDF (already decrypted by the caller) to `.docx`. `layout` is `"exact"` (text boxes at
+/// their place) or `"flow"` (plain paragraphs). Same framing as `save`: length, `{ words, pages }`, file.
+#[wasm_bindgen]
+pub fn convert(pdf_bytes: &[u8], layout: &str) -> Result<Vec<u8>, JsValue> {
+    let info = inspect_pdf_bytes(pdf_bytes, None);
+    if info.needs_password {
+        return Err(err("encrypted"));
+    }
+    // The converter always returns a file, even for unreadable input: refuse that case here.
+    if info.is_corrupt || info.page_count == 0 {
+        return Err(err("corrupt"));
+    }
+    let params = Params {
+        profile: Profile::Word,
+        preset: if layout == "exact" { Preset::Exact } else { Preset::Editable },
+        format: OutputFormat::Docx,
+        ..Default::default()
+    };
+    let (docx, _, report) = convert_pdf_never_fail(pdf_bytes, None, &params).map_err(|_| err("corrupt"))?;
+    Ok(framed(&json!({ "words": report.total_words, "pages": report.page_count }), &docx))
+}
+
+fn framed(header: &serde_json::Value, body: &[u8]) -> Vec<u8> {
+    let header = header.to_string().into_bytes();
+    let mut out = Vec::with_capacity(4 + header.len() + body.len());
+    out.extend_from_slice(&(header.len() as u32).to_le_bytes());
+    out.extend_from_slice(&header);
+    out.extend_from_slice(body);
+    out
 }
 
 /// Forgets the open document.

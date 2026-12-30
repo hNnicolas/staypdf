@@ -1,35 +1,36 @@
-import { isLocale, type Key, type Locale } from './i18n';
+import { DEFAULT_LOCALE, isLocale, type Locale } from './i18n/locales';
 
-export const TOOLS = ['edit', 'sign', 'compress', 'merge', 'organize', 'redact', 'protect'] as const;
+/** Tools that start from a PDF, in the order shown. */
+export const PDF_TOOLS = ['edit', 'sign', 'compress', 'convert', 'to-images', 'crop'] as const;
+export const TOOLS = [...PDF_TOOLS, 'scan', 'images'] as const;
+export const INFO_PAGES = ['questions', 'privacy', 'legal'] as const;
+
+export type PdfToolId = (typeof PDF_TOOLS)[number];
 export type ToolId = (typeof TOOLS)[number];
+export type InfoPageId = (typeof INFO_PAGES)[number];
+export type PageId = 'home' | 'notFound' | ToolId | InfoPageId;
 
 export interface Route {
   locale: Locale;
-  tool: ToolId | null;
+  page: PageId;
 }
 
-export function isTool(value: string): value is ToolId {
-  return (TOOLS as readonly string[]).includes(value);
+const SLUGS: readonly string[] = [...TOOLS, ...INFO_PAGES];
+
+export function isPdfTool(page: PageId): page is PdfToolId {
+  return (PDF_TOOLS as readonly string[]).includes(page);
 }
 
-/** `/`, `/edit/`, `/fr/`, `/fr/edit/`: English at the root, other languages under their code. */
+/** `/en/`, `/fr/sign/`. The bare `/` shows the default language. */
 export function parsePath(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean);
-  let locale: Locale = 'en';
-  if (parts[0] && isLocale(parts[0])) {
-    locale = parts[0];
-    parts.shift();
-  }
-  const tool = parts[0] && isTool(parts[0]) ? parts[0] : null;
-  return { locale, tool };
+  const [first, second, ...rest] = pathname.split('/').filter(Boolean);
+  if (first === undefined) return { locale: DEFAULT_LOCALE, page: 'home' };
+  if (!isLocale(first)) return { locale: DEFAULT_LOCALE, page: 'notFound' };
+  if (second === undefined) return { locale: first, page: 'home' };
+  const known = rest.length === 0 && SLUGS.includes(second);
+  return { locale: first, page: known ? (second as PageId) : 'notFound' };
 }
 
-export function pathFor(locale: Locale, tool: ToolId | null): string {
-  const prefix = locale === 'en' ? '/' : `/${locale}/`;
-  return tool ? `${prefix}${tool}/` : prefix;
-}
-
-export function seoKeys(tool: ToolId | null): { title: Key; description: Key } {
-  const id = tool ?? 'home';
-  return { title: `seo.${id}.title` as Key, description: `seo.${id}.description` as Key };
+export function pathFor(locale: Locale, page: PageId): string {
+  return page === 'home' || page === 'notFound' ? `/${locale}/` : `/${locale}/${page}/`;
 }

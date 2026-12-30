@@ -1,112 +1,105 @@
 <div align="center">
 
-<img src="desktop/icons/128x128@2x.png" width="112" height="112" alt="" />
+<img src="public/favicon.svg" width="96" height="96" alt="" />
 
 # StayPDF
 
-**Your PDFs stay with you.**
+**Simple PDF tools that keep your files on your device.**
 
-A free, open source PDF editor that runs entirely on your device.<br />
-Fix a word in its original font, sign, compress, merge, and more. Nothing is ever uploaded.
+Correct a few words, sign, compress, convert to Word or pictures, crop, or scan a paper with your camera.<br />
+Free, open source, in your browser. Nothing is uploaded.
 
-[**Open StayPDF**](https://staypdf.vercel.app) · [**Download for Mac**](https://github.com/hNnicolas/staypdf/releases/latest/download/StayPDF.dmg) · [Report a problem](https://github.com/hNnicolas/staypdf/issues)
+[**Open StayPDF**](https://staypdf.vercel.app) · [**Download the project**](https://github.com/hNnicolas/staypdf/archive/refs/heads/main.zip) · [Report a problem](https://github.com/hNnicolas/staypdf/issues)
 
 [![CI](https://github.com/hNnicolas/staypdf/actions/workflows/ci.yml/badge.svg)](https://github.com/hNnicolas/staypdf/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/hNnicolas/staypdf?label=release)](https://github.com/hNnicolas/staypdf/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-26307f)](LICENSE)
 
 </div>
 
-![The StayPDF home page: the list of tools on squared paper](docs/home.jpg)
+![The StayPDF home page, with a button to choose a PDF and the tools](docs/home.jpg)
 
-## Why StayPDF
+## What it does
 
-Most online PDF tools upload your file to a server. Invoices, contracts and IDs end up on someone
-else's computer. StayPDF has no server to send them to: every tool runs in your browser, or in the
-Mac app with no network at all.
+| Tool                    | What you get                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Correct a few words** | Click a line and type it again, in the font of the document. The old text is removed from the file.                         |
+| **Sign**                | Draw, type or import your signature, add a date or a short text, on one page or all of them.                                |
+| **Make lighter**        | Three levels. Photos and scans shrink, the text stays selectable, and you see the real sizes.                               |
+| **Convert to Word**     | A `.docx` file, either with the same look or with text that is easier to rewrite.                                           |
+| **Convert to pictures** | Each page as a JPG, PNG or WebP, for a screen or for printing.                                                              |
+| **Crop the pages**      | Drag the frame or type margins in millimetres.                                                                              |
+| **Scan a paper**        | Take a photo with a phone, a tablet or a webcam. The paper is found, straightened and whitened. Several pages make one PDF. |
+| **Convert pictures**    | JPG, PNG, WebP or GIF to one PDF, or to JPG, PNG or WebP. The place and date stored in a photo are not copied.              |
 
-|                    |                                                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| **Private**        | No upload, no account, no tracking, no cookies. A strict Content Security Policy and tests block any outside request. |
-| **Free, no catch** | No watermark, no page limit, no ads, no premium plan.                                                                 |
-| **Honest**         | If something cannot be done cleanly, StayPDF says so before you save.                                                 |
-| **Accessible**     | Every tool works with the keyboard and a screen reader, and follows WCAG 2.2 AA.                                      |
-| **Works offline**  | In the browser after a one-time download (about 11 MB), or in the Mac app.                                            |
-| **8 languages**    | English, Français, Español, Deutsch, Português (Brasil), 日本語, 简体中文, 한국어.                                    |
+<img src="docs/scan.jpg" width="260" align="right" alt="Placing the four corners on a photographed paper, on a phone" />
 
-## Tools
+It works on phones, tablets and computers, with a keyboard or a screen reader, in English and French,
+and offline once a tool has been used.
 
-| Tool               | What it does                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fix text**       | Click a line, type, and the new text uses the PDF's own embedded font, in the same place. The old text is removed from the file, not hidden under a white box. |
-| **Sign**           | Draw or type your signature, then place it with the mouse, a finger or the keyboard.                                                                           |
-| **Compress**       | Re-encodes the photos and keeps the text sharp.                                                                                                                |
-| **Merge**          | Joins several PDFs in the order you choose.                                                                                                                    |
-| **Organize pages** | Moves, rotates and removes pages. Removed pages are really gone.                                                                                               |
-| **Black out**      | Pages with a box become images, so the hidden text cannot be copied back.                                                                                      |
-| **Password**       | Adds AES-256 protection, or removes a password you know. StayPDF never tries to bypass an unknown password.                                                    |
+### Limits
 
-![Fixing an amount on an invoice: the corrected line is highlighted in the text list beside the page](docs/edit.jpg)
-
-### Limits we tell you about
-
-- A placed signature is a picture, not a certified electronic signature.
-- If the original font lacks a character you type, StayPDF names the character and uses a close
-  match.
-- If an operation drops bookmarks, form fields or a certified signature, the interface warns you
-  first.
-
-## Use it without internet
-
-<img src="docs/mobile-ja.jpg" width="260" align="right" alt="StayPDF in Japanese on a phone" />
-
-**In the browser:** on the home page, choose "Make every tool work offline". The service worker
-caches only StayPDF's own files; your documents never go through it. You can also install StayPDF
-from the address bar (Chrome, Edge) or with File, then Add to Dock (Safari).
-
-**On a Mac:** download [`StayPDF.dmg`](https://github.com/hNnicolas/staypdf/releases/latest/download/StayPDF.dmg).
-It works on Apple silicon and Intel Macs with macOS 11 or later. It is the same app, packaged with
-[Tauri](https://tauri.app):
-
-- the window can only show the app itself;
-- it opens just two kinds of links, in your browser: this repository and the website.
-
-> [!NOTE]
-> The Mac app is not signed by Apple yet. The first time you open it, macOS blocks it: open
-> **System Settings → Privacy & Security** and click **Open Anyway**.
+- Corrections are made line by line. A longer line does not push the rest of the page.
+- A font embedded in a PDF often has only the characters it uses. Missing ones are written in a
+  similar font, and you are told first.
+- Scans have no text to correct: there is no character recognition.
+- The signature is visual, without a certificate. Some documents need a qualified electronic
+  signature.
+- Cropping hides what is cut off, it does not erase it.
+- HEIC photos only open in browsers that can read them, such as Safari. WebP can be written by most
+  browsers, but not by all versions of Safari.
+- Word documents need a second look: a PDF does not say what is a paragraph or a table.
+- Very large files are limited by the memory of the device.
 
 <br clear="right" />
 
-## Development
+## How files stay private
+
+There is no server. The browser opens the file, works on it in memory and saves the result. A
+Content Security Policy only allows connections to the site itself, and every end-to-end test fails
+if a request goes elsewhere, sends data or contains the name of a document.
+
+## Run it
+
+You need Node 22.18 or later and [pnpm](https://pnpm.io).
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm test           # unit tests, including the WebAssembly engine
-npm run test:e2e   # Playwright: Chromium, Firefox, WebKit and mobile, with axe accessibility checks
-npm run build      # static site in dist/
-npm run desktop -- --target universal-apple-darwin   # Mac app (needs Rust)
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm build      # static site in dist/, for any web host
+pnpm preview    # serves dist/ on http://localhost:4173
 ```
 
-The compiled engine is committed in `src/engine/pkg`. Rebuilding it needs Rust with the
-`wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.129: `npm run engine`.
+```bash
+pnpm test       # unit tests (needs poppler and unzip)
+pnpm test:e2e   # Chromium, Firefox, WebKit and a phone, on the built site
+```
 
-**Stack:**
+The text engine is already compiled in `src/engine/pkg`. Rebuilding it with `pnpm engine` needs Rust,
+its `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.129.
 
-- React 19, TypeScript and Vite.
-- `@cantoo/pdf-lib` writes PDFs and pdf.js displays them.
-- A Rust engine compiled to WebAssembly corrects text. It runs in a Web Worker and loads only when
-  you open that tool.
+### Publish your own copy
 
-**Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) for the rules,
-[TRANSLATING.md](TRANSLATING.md) to help with a language, [ROADMAP.md](ROADMAP.md) for what comes
-next, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+Fill in [`src/config/site.ts`](src/config/site.ts) with your own address, name, contact and host.
+Unknown values are written `[LIKE_THIS]`: they are visible on the pages, and `pnpm build:release`, or
+a production build on Vercel, stops while one remains.
 
-## Author
+## How it is made
+
+React, TypeScript and Vite produce one complete HTML page per address. PDFs are read and written in
+Web Workers by [pdf.js](https://mozilla.github.io/pdf.js/),
+[pdf-lib](https://github.com/cantoo-scribe/pdf-lib), [qpdf](https://qpdf.org) and a Rust engine.
+See [the architecture](docs/architecture.md) and [the decisions behind it](docs/decisions.md).
+
+## Help
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) to change the code, [docs/translating.md](docs/translating.md)
+to add a language, and [SECURITY.md](SECURITY.md) to report a vulnerability. Never attach a private
+document to an issue.
 
 Made by **Nicolas Huang** ([@hNnicolas](https://github.com/hNnicolas)).
 
 ## License
 
-[MIT](LICENSE). Third-party components and their licenses are listed in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), as you prefer.
+
+Third-party components and their licences are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
