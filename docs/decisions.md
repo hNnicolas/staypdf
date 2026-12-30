@@ -28,3 +28,9 @@ in the file, the interface says not to use it for private information.
 
 **Phones use their own camera app.** It focuses better and gives sharper pictures than a video image
 in a page.
+
+**Pictures are converted by the browser.** It already reads and writes JPG, PNG and WebP, so no codec
+is added. The cost: HEIC only opens where the browser reads it, because the free decoders are under
+the LGPL. Pictures are drawn again from their pixels, which also leaves out the place and the date.
+
+**One archive for several files.** Browsers block or repeat questions about multiple downloads.

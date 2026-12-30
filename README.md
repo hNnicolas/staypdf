@@ -6,7 +6,7 @@
 
 **Simple PDF tools that keep your files on your device.**
 
-Correct a few words, sign, compress, convert to Word, crop, or scan a paper with your camera.<br />
+Correct a few words, sign, compress, convert to Word or pictures, crop, or scan a paper with your camera.<br />
 Free, open source, in your browser. Nothing is uploaded.
 
 [**Open StayPDF**](https://staypdf.vercel.app) · [**Download the project**](https://github.com/hNnicolas/staypdf/archive/refs/heads/main.zip) · [Report a problem](https://github.com/hNnicolas/staypdf/issues)
@@ -15,7 +15,7 @@ Free, open source, in your browser. Nothing is uploaded.
 
 </div>
 
-![The StayPDF home page, with a button to choose a PDF and the six tools](docs/home.jpg)
+![The StayPDF home page, with a button to choose a PDF and the tools](docs/home.jpg)
 
 ## What it does
 
@@ -25,8 +25,10 @@ Free, open source, in your browser. Nothing is uploaded.
 | **Sign**                | Draw, type or import your signature, add a date or a short text, on one page or all of them.                                |
 | **Make lighter**        | Three levels. Photos and scans shrink, the text stays selectable, and you see the real sizes.                               |
 | **Convert to Word**     | A `.docx` file, either with the same look or with text that is easier to rewrite.                                           |
+| **Convert to pictures** | Each page as a JPG, PNG or WebP, for a screen or for printing.                                                              |
 | **Crop the pages**      | Drag the frame or type margins in millimetres.                                                                              |
 | **Scan a paper**        | Take a photo with a phone, a tablet or a webcam. The paper is found, straightened and whitened. Several pages make one PDF. |
+| **Convert pictures**    | JPG, PNG, WebP or GIF to one PDF, or to JPG, PNG or WebP. The place and date stored in a photo are not copied.              |
 
 <img src="docs/scan.jpg" width="260" align="right" alt="Placing the four corners on a photographed paper, on a phone" />
 
@@ -42,6 +44,8 @@ and offline once a tool has been used.
 - The signature is visual, without a certificate. Some documents need a qualified electronic
   signature.
 - Cropping hides what is cut off, it does not erase it.
+- HEIC photos only open in browsers that can read them, such as Safari. WebP can be written by most
+  browsers, but not by all versions of Safari.
 - Word documents need a second look: a PDF does not say what is a paragraph or a table.
 - Very large files are limited by the memory of the device.
 

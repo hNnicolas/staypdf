@@ -3,6 +3,7 @@ import { newFileId, useApp, type PdfFile } from '../../app-context';
 import { Icon } from '../../components/ui/Icon';
 import { Notice } from '../../components/ui/Notice';
 import { Progress } from '../../components/ui/Progress';
+import { useDrop } from '../../components/ui/useDrop';
 import { formatSize } from '../../i18n';
 import { JobError, runJob } from '../../lib/pdf/jobs';
 import { errorKey } from './errors';
@@ -27,7 +28,6 @@ export function FileDrop({ onFile }: { onFile: (file: PdfFile) => void }) {
   const { t, locale } = useApp();
   const id = useId();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
-  const [dragging, setDragging] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -60,33 +60,7 @@ export function FileDrop({ onFile }: { onFile: (file: PdfFile) => void }) {
     }
   }
 
-  const openRef = useRef(open);
-  useEffect(() => {
-    openRef.current = open;
-  });
-
-  useEffect(() => {
-    const hasFile = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
-    const onOver = (event: DragEvent) => {
-      if (hasFile(event)) setDragging(true);
-    };
-    const onLeave = (event: DragEvent) => {
-      if (event.relatedTarget === null) setDragging(false);
-    };
-    const onDrop = (event: DragEvent) => {
-      setDragging(false);
-      const source = event.dataTransfer?.files[0];
-      if (source) void openRef.current(source);
-    };
-    addEventListener('dragover', onOver);
-    addEventListener('dragleave', onLeave);
-    addEventListener('drop', onDrop);
-    return () => {
-      removeEventListener('dragover', onOver);
-      removeEventListener('dragleave', onLeave);
-      removeEventListener('drop', onDrop);
-    };
-  }, []);
+  const dragging = useDrop(([source]) => source && void open(source));
 
   if (step.kind === 'reading') return <Progress label={t('file.reading')} onCancel={() => abort.current?.abort()} />;
   if (step.kind === 'password') {

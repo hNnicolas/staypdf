@@ -7,6 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- Convert pictures to PDF, JPG, PNG or WebP, and the pages of a PDF to pictures.
 - Convert to Word, with the same look or with text that is easier to rewrite.
 - Crop the pages, with the mouse, a finger, the keyboard or margins in millimetres.
 - Scan a paper with the camera of a phone, a tablet or a computer: the paper is found, straightened

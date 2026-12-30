@@ -1,3 +1,4 @@
+import type { OutputFile, PictureFormat } from '../images/formats';
 import type { Corners } from '../scan/geometry';
 import type { Placement } from './geometry';
 
@@ -45,6 +46,12 @@ export interface ScannedPage {
   height: number;
 }
 
+export interface ConvertedPicture {
+  bytes: Uint8Array;
+  /** The device could not handle its full size. */
+  reduced: boolean;
+}
+
 /** Absolute `/Rotate` value per page index. */
 export type Rotations = Record<number, number>;
 
@@ -55,7 +62,10 @@ export interface JobMap {
   crop: { input: { bytes: Uint8Array; rects: CropRect[] }; output: Uint8Array };
   findPage: { input: { picture: Blob }; output: FoundPage };
   straighten: { input: { picture: Blob; corners: Corners; look: ScanLook }; output: ScannedPage };
-  images: { input: { jpegs: Uint8Array[] }; output: Uint8Array };
+  images: { input: { pictures: Uint8Array[] }; output: Uint8Array };
+  /** `pdf` gives the picture to put in a PDF. */
+  picture: { input: { picture: Blob; format: PictureFormat | 'pdf' }; output: ConvertedPicture };
+  zip: { input: { files: OutputFile[] }; output: Uint8Array };
   compress: { input: { bytes: Uint8Array; level: CompressLevel }; output: CompressResult };
 }
 export type JobType = keyof JobMap;

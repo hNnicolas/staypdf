@@ -13,9 +13,10 @@ interface Props {
   type?: string;
   /** "Download the signed PDF" rather than a bare "Download". */
   downloadLabel: string;
-  /** What "Do something else" continues with. */
-  next: PdfFile;
+  /** What "Do something else" continues with, when it is a PDF. */
+  next?: PdfFile;
   nextLabel?: string;
+  anotherLabel?: string;
   details?: string;
   notes?: ReactNode;
   onBack: () => void;
@@ -28,6 +29,7 @@ export function Result({
   downloadLabel,
   next,
   nextLabel,
+  anotherLabel,
   details,
   notes,
   onBack,
@@ -60,7 +62,7 @@ export function Result({
           </div>
         </div>
         {notes}
-        {next.wasProtected && <Notice tone="warn">{t('result.unprotected')}</Notice>}
+        {next?.wasProtected && <Notice tone="warn">{t('result.unprotected')}</Notice>}
         <button
           type="button"
           className="button button-main button-big"
@@ -75,11 +77,13 @@ export function Result({
         <p role="status">{saved && t('result.saved')}</p>
         <p className="muted">{t('result.original')}</p>
         <div className="row">
-          <button type="button" className="button" onClick={() => leave(next)}>
-            {nextLabel ?? t('result.next')}
-          </button>
+          {next && (
+            <button type="button" className="button" onClick={() => leave(next)}>
+              {nextLabel ?? t('result.next')}
+            </button>
+          )}
           <button type="button" className="button" onClick={() => leave(null)}>
-            {t('result.another')}
+            {anotherLabel ?? t('result.another')}
           </button>
         </div>
       </div>

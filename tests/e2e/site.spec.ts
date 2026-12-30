@@ -1,6 +1,19 @@
 import { expect, expectAccessible, expectFits, test } from './helpers';
 
-const PAGES = ['', 'edit/', 'sign/', 'compress/', 'convert/', 'crop/', 'scan/', 'questions/', 'privacy/', 'legal/'];
+const PAGES = [
+  '',
+  'edit/',
+  'sign/',
+  'compress/',
+  'convert/',
+  'to-images/',
+  'crop/',
+  'scan/',
+  'images/',
+  'questions/',
+  'privacy/',
+  'legal/',
+];
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`every page is accessible (${colorScheme})`, async ({ page }) => {

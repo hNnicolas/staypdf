@@ -3,6 +3,7 @@ import { newFileId, useApp, useUnsaved } from '../../app-context';
 import { Heading } from '../../components/ui/Heading';
 import { Icon } from '../../components/ui/Icon';
 import { Notice } from '../../components/ui/Notice';
+import { PictureList } from '../../components/ui/PictureList';
 import { Progress } from '../../components/ui/Progress';
 import { Steps } from '../../components/ui/Steps';
 import { useMedia } from '../../components/ui/useMedia';
@@ -117,20 +118,11 @@ export function Scan() {
     }
   }
 
-  function move(index: number, by: -1 | 1) {
-    setPages((all) => {
-      const order = [...all];
-      const [page] = order.splice(index, 1);
-      if (page) order.splice(index + by, 0, page);
-      return order;
-    });
-  }
-
   async function create() {
     setBusy(true);
     setError(null);
     try {
-      const bytes = await runJob('images', { jpegs: pages.map((page) => page.jpeg) });
+      const bytes = await runJob('images', { pictures: pages.map((page) => page.jpeg) });
       setResult({ bytes, pages: pages.length });
     } catch (problem) {
       setError(errorKey(problem) ?? null);
@@ -236,56 +228,23 @@ export function Scan() {
             <h2 ref={list} tabIndex={-1}>
               {t.plural('scan.pages', pages.length)}
             </h2>
-            <ol className="scans">
-              {pages.map((page, i) => {
-                const n = { page: i + 1 };
-                const remove = () => {
-                  setPages((all) => all.filter((other) => other.key !== page.key));
-                  list.current?.focus();
-                };
-                return (
-                  <li key={page.key}>
-                    <img src={page.preview} alt={t('page.image', n)} />
-                    <div className="row">
-                      <button
-                        type="button"
-                        className="button icon-button"
-                        aria-label={t('scan.earlier', n)}
-                        disabled={i === 0}
-                        onClick={() => move(i, -1)}
-                      >
-                        <Icon name="up" />
-                      </button>
-                      <button
-                        type="button"
-                        className="button icon-button"
-                        aria-label={t('scan.later', n)}
-                        disabled={i === pages.length - 1}
-                        onClick={() => move(i, 1)}
-                      >
-                        <Icon name="down" />
-                      </button>
-                      <button
-                        type="button"
-                        className="button icon-button"
-                        aria-label={t('scan.readjust', n)}
-                        onClick={() => setShot({ ...page, replaces: page.key })}
-                      >
-                        <Icon name="crop" />
-                      </button>
-                      <button
-                        type="button"
-                        className="button icon-button"
-                        aria-label={t('scan.remove', n)}
-                        onClick={remove}
-                      >
-                        <Icon name="trash" />
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <PictureList
+              items={pages}
+              words="scan"
+              label={(_, i) => t('page.image', { page: i + 1 })}
+              extra={(page, i) => (
+                <button
+                  type="button"
+                  className="button icon-button"
+                  aria-label={t('scan.readjust', { page: i + 1 })}
+                  onClick={() => setShot({ ...page, replaces: page.key })}
+                >
+                  <Icon name="crop" />
+                </button>
+              )}
+              onChange={setPages}
+              onRemoved={() => list.current?.focus()}
+            />
             <button
               type="button"
               className="button button-main button-big"

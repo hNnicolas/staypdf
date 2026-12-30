@@ -65,13 +65,13 @@ export async function crop(bytes: Uint8Array, rects: CropRect[]): Promise<Uint8A
   return write(doc);
 }
 
-/** One page per picture, in the shape of the picture, on A4-sized paper (long side 842 pt). */
-export async function fromImages(jpegs: Uint8Array[]): Promise<Uint8Array> {
+/** One page per JPEG or PNG picture, in the shape of the picture, on A4-sized paper (long side 842 pt). */
+export async function fromImages(pictures: Uint8Array[]): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setProducer('StayPDF');
   doc.setCreator('StayPDF');
-  for (const jpeg of jpegs) {
-    const image = await doc.embedJpg(jpeg);
+  for (const picture of pictures) {
+    const image = await (picture[0] === 0x89 ? doc.embedPng(picture) : doc.embedJpg(picture));
     const scale = 842 / Math.max(image.width, image.height);
     const size = { width: image.width * scale, height: image.height * scale };
     doc.addPage([size.width, size.height]).drawImage(image, { x: 0, y: 0, ...size });

@@ -3,6 +3,7 @@ import { AppContext, type AppState, type PdfFile } from './app-context';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { Progress } from './components/ui/Progress';
+import { Images } from './features/images/Images';
 import { Scan } from './features/scan/Scan';
 import { LOCALES, loadCatalog, translator, type Locale } from './i18n';
 import { Choose } from './pages/Choose';
@@ -19,6 +20,7 @@ const TOOL_SCREENS: Record<PdfToolId, ComponentType<{ file: PdfFile }>> = {
   sign: lazy(() => import('./features/sign/Sign')),
   compress: lazy(() => import('./features/compress/Compress')),
   convert: lazy(() => import('./features/convert/Convert')),
+  'to-images': lazy(() => import('./features/images/ToImages')),
   crop: lazy(() => import('./features/crop/Crop')),
 };
 
@@ -33,6 +35,8 @@ function Screen({ page, file }: { page: PageId; file: PdfFile | null }) {
       return file ? <Choose file={file} /> : <Home />;
     case 'scan':
       return <Scan />;
+    case 'images':
+      return <Images />;
     case 'questions':
       return <Questions />;
     case 'privacy':
