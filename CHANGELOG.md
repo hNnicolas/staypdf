@@ -3,6 +3,12 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.1.1] - 2026-12-31
+
+### Fixed
+
+- Saving every tool ended with an error message for people who already knew the site, and always in Firefox.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

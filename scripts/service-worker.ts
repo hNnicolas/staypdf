@@ -46,17 +46,23 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Some addresses, such as /offline.json, are the same in every version.
+async function find(request, options) {
+  const cache = await caches.open(CACHE);
+  return (await cache.match(request, options)) ?? caches.match(request, options);
+}
+
 async function page(request) {
   try {
     return await fetch(request);
   } catch {
     const options = { ignoreSearch: true, ignoreVary: true };
-    return (await caches.match(request, options)) ?? (await caches.match('/', options)) ?? Response.error();
+    return (await find(request, options)) ?? (await find('/', options)) ?? Response.error();
   }
 }
 
 async function file(request) {
-  const stored = await caches.match(request, { ignoreVary: true });
+  const stored = await find(request, { ignoreVary: true });
   if (stored) return stored;
   const response = await fetch(request);
   if (response.ok && response.type === 'basic') {
@@ -69,6 +75,7 @@ async function file(request) {
 
 // Files the page loaded before this worker was in charge.
 self.addEventListener('message', (event) => {
+  if (event.data === 'activate') return self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
       for (const url of event.data) {

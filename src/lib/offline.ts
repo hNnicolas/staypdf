@@ -21,22 +21,38 @@ export async function missingFiles(files: SiteFile[]): Promise<SiteFile[]> {
 
 export const sizeOf = (files: SiteFile[]) => files.reduce((total, { size }) => total + size, 0);
 
-/** The service worker stores what goes through it. The first visit has to wait for it. */
-async function workerInCharge(signal?: AbortSignal): Promise<void> {
-  const worker = navigator.serviceWorker;
-  if (worker.controller) return;
-  await new Promise<void>((resolve, reject) => {
-    const limit = setTimeout(() => reject(new Error('no service worker')), 60_000);
+function change(target: EventTarget, event: string, until: () => boolean, signal?: AbortSignal): Promise<void> {
+  if (until()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const limit = setTimeout(() => reject(new Error(`no ${event}`)), 60_000);
     signal?.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
-    worker.addEventListener(
-      'controllerchange',
-      () => {
-        clearTimeout(limit);
-        resolve();
-      },
-      { once: true },
-    );
+    target.addEventListener(event, () => {
+      if (!until()) return;
+      clearTimeout(limit);
+      resolve();
+    });
   });
+}
+
+/** The version of the site that waits for the older one to leave, once it is ready. */
+async function waitingWorker(signal?: AbortSignal): Promise<ServiceWorker | null> {
+  const registration = await navigator.serviceWorker.ready;
+  await registration.update().catch(() => {});
+  const { installing } = registration;
+  if (installing) await change(installing, 'statechange', () => installing.state !== 'installing', signal);
+  return registration.waiting;
+}
+
+/** Only the current version knows, and stores, the current files. */
+async function currentWorkerInCharge(signal?: AbortSignal): Promise<void> {
+  const worker = navigator.serviceWorker;
+  await change(worker, 'controllerchange', () => worker.controller !== null, signal);
+  const waiting = await waitingWorker(signal);
+  if (!waiting) return;
+  const older = worker.controller;
+  waiting.postMessage('activate');
+  await change(worker, 'controllerchange', () => worker.controller !== older, signal);
+  await change(waiting, 'statechange', () => waiting.state === 'activated', signal);
 }
 
 /** The worker says nothing when the disk is full, so only what is really stored counts. */
@@ -57,7 +73,7 @@ async function store(file: SiteFile, signal?: AbortSignal): Promise<void> {
 }
 
 export async function storeTools(onProgress?: (done: number, total: number) => void, signal?: AbortSignal) {
-  await workerInCharge(signal);
+  await currentWorkerInCharge(signal);
   const files = await toolFiles();
   const waiting = await missingFiles(files);
   if (waiting.length > 0 && !navigator.onLine) throw new Error('no connection');
@@ -81,5 +97,7 @@ export async function storeTools(onProgress?: (done: number, total: number) => v
 
 /** After an update of the site, gets the new files for the people who asked for all the tools. */
 export async function refreshTools(): Promise<void> {
-  if (localStorage.getItem(STORAGE_KEY) === '1') await storeTools();
+  if (localStorage.getItem(STORAGE_KEY) !== '1') return;
+  // Without a request, the new version waits: other pages may still use the older one.
+  if (!(await waitingWorker())) await storeTools();
 }
