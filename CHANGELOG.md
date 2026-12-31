@@ -3,6 +3,12 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-31
+
+### Added
+
+- In Sign, help to know when a drawn signature is enough, and where to get a certified one.
+
 ## [1.1.1] - 2026-12-31
 
 ### Fixed

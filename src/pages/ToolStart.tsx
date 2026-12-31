@@ -2,6 +2,7 @@ import { useApp } from '../app-context';
 import { Heading } from '../components/ui/Heading';
 import { Steps } from '../components/ui/Steps';
 import { FileDrop } from '../features/flow/FileDrop';
+import { SignatureHelp } from '../features/sign/SignatureHelp';
 import type { PdfToolId } from '../routes';
 
 const POINTS = [1, 2, 3] as const;
@@ -24,6 +25,7 @@ export function ToolStart({ tool }: { tool: PdfToolId }) {
             ))}
           </ul>
         </section>
+        {tool === 'sign' && <SignatureHelp />}
       </div>
     </>
   );

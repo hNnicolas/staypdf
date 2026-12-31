@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/locales';
+
 /**
  * Everything that identifies this site. Values in [BRACKETS] are not known yet: they stay visible on
  * the page, and `pnpm build:release` (or a Vercel production build) fails while one is left.
@@ -25,6 +27,16 @@ export const links = {
   notices: `${site.repository}/blob/main/THIRD_PARTY_NOTICES.md`,
   changelog: `${site.repository}/blob/main/CHANGELOG.md`,
 } as const;
+
+const SIGNATURE_SERVICES: Partial<Record<Locale, string>> = {
+  fr: 'https://goodflag.community/',
+  es: 'https://firmaelectronica.gob.es/',
+  pt: 'https://www.gov.br/governodigital/pt-br/identidade/assinatura-eletronica',
+};
+const EU_PROVIDERS = 'https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls';
+
+/** Where to get a signature that proves who signs. */
+export const signatureService = (locale: Locale) => SIGNATURE_SERVICES[locale] ?? EU_PROVIDERS;
 
 export function missingValues(value: unknown = site, path = 'site'): string[] {
   if (typeof value === 'string') return /\[[A-Z_]+\]/.test(value) ? [`${path}: ${value}`] : [];

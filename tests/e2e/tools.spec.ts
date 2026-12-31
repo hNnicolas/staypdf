@@ -122,3 +122,19 @@ test('a long document opens quickly on any page', async ({ page }) => {
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByRole('img', { name: 'Page 2' })).toBeVisible();
 });
+
+test('sign: help says when a drawn signature is not enough', async ({ page }) => {
+  await page.goto('/fr/sign/');
+  await page.getByText('De quelle signature avez-vous besoin ?').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('StayPDF ne peut pas le faire.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Goodflag Community/ })).toHaveAttribute('rel', 'noreferrer');
+  await expectAccessible(page);
+  await expectFits(page);
+  await openTool(page, '/en/sign/', 'three-pages.pdf');
+  await expect(page.getByRole('heading', { name: 'Add your signature' })).toBeVisible();
+  await page.getByText('Which signature do you need?').click();
+  await expect(page.getByRole('link', { name: /^Official list/ })).toBeVisible();
+  await expectAccessible(page);
+  await expectFits(page);
+});

@@ -31,6 +31,9 @@ leads to is dropped. The tests look for the removed words in the raw file.
 too much to impose on a visitor who came to sign one page. So each tool is stored when it is used, and a button
 on the home page stores the rest. After an update, people who used it get the new files by themselves.
 
+**The signature is never called official.** It is a picture, without proof of identity. The Sign tool says when that
+is not enough and links to a service for the language of the page. Nothing is sent to it from here.
+
 **A filled form stays a form.** The answers can be changed later, so nothing is flattened. The usual PDF fonts
 only know Western letters: for the others, a font that has them is added to the file. Scripts found in a form
 are never run, so totals are not calculated.

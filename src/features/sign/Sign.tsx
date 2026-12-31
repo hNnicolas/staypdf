@@ -15,6 +15,7 @@ import { runJob } from '../../lib/pdf/jobs';
 import { errorKey } from '../flow/errors';
 import { Result } from '../flow/Result';
 import { ToolHead } from '../flow/ToolHead';
+import { SignatureHelp } from './SignatureHelp';
 import { drawText, rememberedInk, type Ink } from './ink';
 import { SignaturePad } from './SignaturePad';
 
@@ -169,6 +170,7 @@ export default function Sign({ file }: { file: PdfFile }) {
             </button>
           </form>
           <Notice>{t('sign.legal')}</Notice>
+          <SignatureHelp />
         </section>
 
         <section className="workspace-page" aria-label={t('page.preview')}>

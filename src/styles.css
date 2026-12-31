@@ -655,6 +655,34 @@ svg {
   margin-bottom: 0.4rem;
 }
 
+/* Text that opens on demand */
+
+.disclosure {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.disclosure summary {
+  min-height: var(--target);
+  padding: 0.65rem 1rem;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.disclosure > div {
+  padding: 0.25rem 1rem 1rem;
+}
+
+.disclosure ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
 /* Offline use */
 
 .offline {
