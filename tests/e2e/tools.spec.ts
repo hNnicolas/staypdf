@@ -4,7 +4,7 @@ import { download, expect, expectAccessible, expectFits, openTool, pdfinfo, pdft
 test('sign: type a name, place it with the keyboard, on every page', async ({ page }) => {
   await openTool(page, '/en/sign/', 'three-pages.pdf');
   await page.getByText('Type', { exact: true }).click();
-  await page.getByLabel('Your name').fill('Jordan Sample');
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Jordan Sample');
   await expect(page.getByRole('checkbox', { name: 'Remember it on this device' })).not.toBeChecked();
   await page.getByRole('button', { name: 'Place on the page' }).click();
   const placed = page.getByRole('group', { name: 'Signature, page 1' });
@@ -121,4 +121,20 @@ test('a long document opens quickly on any page', async ({ page }) => {
   await expect(page.getByText('Page 1 of 120')).toBeVisible();
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByRole('img', { name: 'Page 2' })).toBeVisible();
+});
+
+test('sign: help says when a drawn signature is not enough', async ({ page }) => {
+  await page.goto('/fr/sign/');
+  await page.getByText('De quelle signature avez-vous besoin ?').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('StayPDF ne peut pas le faire.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Goodflag Community/ })).toHaveAttribute('rel', 'noreferrer');
+  await expectAccessible(page);
+  await expectFits(page);
+  await openTool(page, '/en/sign/', 'three-pages.pdf');
+  await expect(page.getByRole('heading', { name: 'Add your signature' })).toBeVisible();
+  await page.getByText('Which signature do you need?').click();
+  await expect(page.getByRole('link', { name: /^Official list/ })).toBeVisible();
+  await expectAccessible(page);
+  await expectFits(page);
 });

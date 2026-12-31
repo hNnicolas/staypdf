@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { zipSync } from 'fflate';
+import { openIdentity } from '../lib/certificate/identity';
+import { createCertificate } from '../lib/certificate/x509';
 import { convertPicture } from '../lib/images/picture';
 import { fontForText } from '../lib/office/font';
 import { officeToPdf } from '../lib/office/convert';
@@ -18,8 +20,10 @@ import {
 import { organize } from '../lib/pdf/organize';
 import { fillForm, readForm } from '../lib/pdf/form';
 import { shrinkImages } from '../lib/pdf/images';
+import { seal } from '../lib/pdf/seal';
 import {
   JobError,
+  type CertificateInfo,
   type CompressResult,
   type JobErrorCode,
   type JobMap,
@@ -69,10 +73,26 @@ async function compress({ bytes, level }: JobMap['compress']['input']): Promise<
   return { bytes: best, skipped };
 }
 
+async function sign({ bytes, stamps, signer }: JobMap['sign']['input']): Promise<Uint8Array> {
+  if (!signer) return stamp(bytes, stamps);
+  const identity =
+    'name' in signer
+      ? await createCertificate(signer.name, signer.unit)
+      : await openIdentity(signer.bytes, signer.password);
+  return seal(bytes, stamps, identity);
+}
+
+async function readCertificate({ bytes, password }: JobMap['readCertificate']['input']): Promise<CertificateInfo> {
+  const { certificate } = await openIdentity(bytes, password);
+  const { holderName, issuerName, from, until, selfSigned } = certificate;
+  return { holder: holderName, issuer: issuerName, from, until, selfSigned };
+}
+
 const jobs: { [T in JobType]: (input: JobMap[T]['input']) => Promise<JobMap[T]['output']> } = {
   open,
   compress,
-  sign: ({ bytes, stamps }) => stamp(bytes, stamps),
+  sign,
+  readCertificate,
   rotate: ({ bytes, rotations }) => rotateAndClean(bytes, rotations),
   crop: ({ bytes, rects }) => crop(bytes, rects),
   organize: ({ sources, pages }) => organize(sources, pages),
