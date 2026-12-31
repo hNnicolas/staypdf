@@ -7,6 +7,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Added
 
+- In Sign, a digital signature with your own certificate (`.p12` or `.pfx`), or with one made on the spot. Signatures already in the file stay valid if nothing is drawn on it.
 - In Sign, help to know when a drawn signature is enough, and where to get a certified one.
 
 ## [1.1.1] - 2026-12-31

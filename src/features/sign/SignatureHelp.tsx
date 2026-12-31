@@ -1,7 +1,7 @@
 import { useApp } from '../../app-context';
 import { signatureService } from '../../config/site';
 
-/** StayPDF only draws a signature: says when that is not enough, and where to go. */
+/** Says when a drawn signature is not enough, and where to go. */
 export function SignatureHelp() {
   const { t, locale } = useApp();
   return (

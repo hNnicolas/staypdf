@@ -23,6 +23,17 @@ export interface Stamp extends Placement {
   png: Uint8Array;
 }
 
+/** What signs the file: the person's certificate, or one made on the spot. */
+export type Signer = { bytes: Uint8Array; password: string } | { name: string; unit: string };
+
+export interface CertificateInfo {
+  holder: string;
+  issuer: string;
+  from: Date;
+  until: Date;
+  selfSigned: boolean;
+}
+
 /** A rectangle in the page's own coordinates. */
 export interface CropRect {
   page: number;
@@ -99,7 +110,9 @@ export type Rotations = Record<number, number>;
 
 export interface JobMap {
   open: { input: { bytes: Uint8Array; password?: string }; output: OpenedPdf };
-  sign: { input: { bytes: Uint8Array; stamps: Stamp[] }; output: Uint8Array };
+  /** With a `signer`, the file also gets a digital signature. */
+  sign: { input: { bytes: Uint8Array; stamps: Stamp[]; signer?: Signer }; output: Uint8Array };
+  readCertificate: { input: { bytes: Uint8Array; password: string }; output: CertificateInfo };
   rotate: { input: { bytes: Uint8Array; rotations: Rotations }; output: Uint8Array };
   crop: { input: { bytes: Uint8Array; rects: CropRect[] }; output: Uint8Array };
   organize: { input: { sources: Uint8Array[]; pages: PageChoice[] }; output: Uint8Array };
@@ -122,6 +135,8 @@ export type JobErrorCode =
   | 'unreadable'
   | 'needs_password'
   | 'wrong_password'
+  | 'not_certificate'
+  | 'no_key'
   | 'too_slow'
   | 'cancelled'
   | 'load_failed'

@@ -31,8 +31,21 @@ leads to is dropped. The tests look for the removed words in the raw file.
 too much to impose on a visitor who came to sign one page. So each tool is stored when it is used, and a button
 on the home page stores the rest. After an update, people who used it get the new files by themselves.
 
-**The signature is never called official.** It is a picture, without proof of identity. The Sign tool says when that
-is not enough and links to a service for the language of the page. Nothing is sent to it from here.
+**The signature is never called official.** A drawn one is a picture. The Sign tool says when that is not enough and
+links to a service for the language of the page. Nothing is sent to it from here.
+
+**A certificate signs here, but is not judged here.** The file gets a PAdES B-B signature, made by the browser, and is
+only added to, so that earlier signatures stay valid. Knowing whether a certificate is trusted or revoked, or adding a
+trusted time, would mean asking a server about each document: the interface says it was not checked, and the time is
+the one of the device. A certificate made on the spot shows later changes and carries the words "Identity not
+verified". `.p12` files are opened by node-forge, because WebCrypto lacks the old ciphers many of them use. The rest
+of the signature uses WebCrypto.
+
+**No European identity wallet yet.** It is the way to a free qualified signature for individuals. To ask one for a
+signature, a service must be registered in its country, hold access certificates and answer the wallet from a server,
+together with a qualified provider. This project has no server, and the French wallet is announced for 2027. To look at again
+when a wallet can sign a file on its own, or when a provider can be called from the browser without receiving the
+document.
 
 **A filled form stays a form.** The answers can be changed later, so nothing is flattened. The usual PDF fonts
 only know Western letters: for the others, a font that has them is added to the file. Scripts found in a form

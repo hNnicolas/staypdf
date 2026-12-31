@@ -18,6 +18,7 @@ import { ToolHead } from '../flow/ToolHead';
 import { SignatureHelp } from './SignatureHelp';
 import { drawText, rememberedInk, type Ink } from './ink';
 import { SignaturePad } from './SignaturePad';
+import { SignerChoice, type SignerState } from './SignerChoice';
 
 interface Item extends Box {
   key: number;
@@ -44,8 +45,9 @@ export default function Sign({ file }: { file: PdfFile }) {
   const [result, setResult] = useState<Uint8Array | null>(null);
   const [fresh, setFresh] = useState(0);
   const [geometry, setGeometry] = useState<PageGeometry | null>(null);
+  const [signer, setSigner] = useState<SignerState>({ kind: 'none' });
   const nextKey = useRef(1);
-  useUnsaved(items.length > 0 && !result);
+  useUnsaved((items.length > 0 || Boolean(signer.signer)) && !result);
 
   function add(what: Ink, label: string, width: number, at?: { x: number; y: number }) {
     if (!geometry) return;
@@ -84,8 +86,12 @@ export default function Sign({ file }: { file: PdfFile }) {
   }
 
   async function save(doc: PDFDocumentProxy) {
-    if (items.length === 0) {
+    if (signer.kind === 'none' && items.length === 0) {
       setError('sign.nothing');
+      return;
+    }
+    if (signer.kind !== 'none' && !signer.signer) {
+      setError(signer.kind === 'file' ? 'certificate.missing' : 'certificate.nameMissing');
       return;
     }
     setBusy(true);
@@ -97,7 +103,7 @@ export default function Sign({ file }: { file: PdfFile }) {
         const placement = toPlacement(item, (x, y) => viewport.convertToPdfPoint(x, y) as [number, number]);
         stamps.push({ ...placement, png: item.ink.png });
       }
-      setResult(await runJob('sign', { bytes: file.bytes, stamps }));
+      setResult(await runJob('sign', { bytes: file.bytes, stamps, signer: signer.signer }));
     } catch (problem) {
       setError(errorKey(problem) ?? null);
     } finally {
@@ -112,9 +118,19 @@ export default function Sign({ file }: { file: PdfFile }) {
         name={name}
         bytes={result}
         downloadLabel={t('sign.download')}
-        next={{ ...file, name, bytes: result }}
-        notes={<Notice>{t('sign.legal')}</Notice>}
-        onBack={() => setResult(null)}
+        next={{ ...file, name, bytes: result, signed: file.signed || signer.kind !== 'none' }}
+        notes={
+          <Notice>
+            {signer.kind === 'none'
+              ? t('sign.legal')
+              : t(`certificate.${signer.kind}Note`, { holder: signer.holder ?? '' })}
+          </Notice>
+        }
+        onBack={() => {
+          setResult(null);
+          // The certificate has to be opened again.
+          if (signer.kind === 'file') setSigner({ kind: 'file' });
+        }}
       />
     );
   }
@@ -169,7 +185,7 @@ export default function Sign({ file }: { file: PdfFile }) {
               {t('sign.addText')}
             </button>
           </form>
-          <Notice>{t('sign.legal')}</Notice>
+          {signer.kind === 'none' && <Notice>{t('sign.legal')}</Notice>}
           <SignatureHelp />
         </section>
 
@@ -253,6 +269,14 @@ export default function Sign({ file }: { file: PdfFile }) {
                   })}
                 </ul>
               )}
+              <SignerChoice
+                value={signer}
+                signedBefore={file.signed}
+                onChange={(value) => {
+                  setSigner(value);
+                  setError(null);
+                }}
+              />
               {error && <Notice tone="error">{t(error)}</Notice>}
               {busy ? (
                 <Progress label={t('sign.saving')} />

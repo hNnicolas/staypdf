@@ -54,6 +54,13 @@ The engine takes the old characters out of the page, then saves by adding to the
 previous version. The `rotate` job rewrites the whole file with only the objects still in use. Tests
 search the produced file for the old text, compressed streams included.
 
+## Signing with a certificate
+
+`lib/certificate` opens a `.p12` file or makes a certificate, and builds the CMS signature from a small DER writer.
+`lib/pdf/seal.ts` adds the signature field at the end of the file with room for the signature, then signs every byte
+around that room. The key exists only in the worker of the job. Tests ask OpenSSL for certificates and Poppler
+(`pdfsig`) whether the result is valid.
+
 ## Scanning
 
 `lib/scan` finds a light sheet on a darker background, straightens it from its four corners and

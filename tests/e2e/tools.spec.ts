@@ -4,7 +4,7 @@ import { download, expect, expectAccessible, expectFits, openTool, pdfinfo, pdft
 test('sign: type a name, place it with the keyboard, on every page', async ({ page }) => {
   await openTool(page, '/en/sign/', 'three-pages.pdf');
   await page.getByText('Type', { exact: true }).click();
-  await page.getByLabel('Your name').fill('Jordan Sample');
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Jordan Sample');
   await expect(page.getByRole('checkbox', { name: 'Remember it on this device' })).not.toBeChecked();
   await page.getByRole('button', { name: 'Place on the page' }).click();
   const placed = page.getByRole('group', { name: 'Signature, page 1' });

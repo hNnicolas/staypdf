@@ -19,20 +19,20 @@ Free, open source, in your browser. Nothing is uploaded.
 
 ## What it does
 
-| Tool                    | What you get                                                                                                                |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Correct a few words** | Click a line and type it again, in the font of the document. The old text is removed from the file.                         |
-| **Sign**                | Draw, type or import your signature, add a date or a short text, on one page or all of them.                                |
-| **Fill in a form**      | Type the answers, tick the boxes and see them on the page. The form can still be changed afterwards.                        |
-| **Merge and organize**  | Join PDFs, then move, turn, remove or keep pages. A removed page really leaves the file.                                    |
-| **Make lighter**        | Three levels. Photos and scans shrink, the text stays selectable, and you see the real sizes.                               |
-| **Convert to Word**     | A `.docx` file, either with the same look or with text that is easier to rewrite.                                           |
-| **Convert to pictures** | Each page as a JPG, PNG or WebP, for a screen or for printing.                                                              |
-| **Get the text**        | The words of a PDF, to copy or to save as `.txt`.                                                                           |
-| **Crop the pages**      | Drag the frame or type margins in millimetres.                                                                              |
-| **Convert to PDF**      | Word, Excel, PowerPoint, text, Markdown, HTML or CSV files to PDF.                                                          |
-| **Scan a paper**        | Take a photo with a phone, a tablet or a webcam. The paper is found, straightened and whitened. Several pages make one PDF. |
-| **Convert pictures**    | JPG, PNG, WebP or GIF to one PDF, or to JPG, PNG or WebP. The place and date stored in a photo are not copied.              |
+| Tool                    | What you get                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Correct a few words** | Click a line and type it again, in the font of the document. The old text is removed from the file.                                        |
+| **Sign**                | Draw, type or import your signature, add a date or a short text. Seal the file with your own certificate (`.p12`, `.pfx`) if you have one. |
+| **Fill in a form**      | Type the answers, tick the boxes and see them on the page. The form can still be changed afterwards.                                       |
+| **Merge and organize**  | Join PDFs, then move, turn, remove or keep pages. A removed page really leaves the file.                                                   |
+| **Make lighter**        | Three levels. Photos and scans shrink, the text stays selectable, and you see the real sizes.                                              |
+| **Convert to Word**     | A `.docx` file, either with the same look or with text that is easier to rewrite.                                                          |
+| **Convert to pictures** | Each page as a JPG, PNG or WebP, for a screen or for printing.                                                                             |
+| **Get the text**        | The words of a PDF, to copy or to save as `.txt`.                                                                                          |
+| **Crop the pages**      | Drag the frame or type margins in millimetres.                                                                                             |
+| **Convert to PDF**      | Word, Excel, PowerPoint, text, Markdown, HTML or CSV files to PDF.                                                                         |
+| **Scan a paper**        | Take a photo with a phone, a tablet or a webcam. The paper is found, straightened and whitened. Several pages make one PDF.                |
+| **Convert pictures**    | JPG, PNG, WebP or GIF to one PDF, or to JPG, PNG or WebP. The place and date stored in a photo are not copied.                             |
 
 <img src="docs/scan.jpg" width="260" align="right" alt="Placing the four corners on a photographed paper, on a phone" />
 
@@ -46,8 +46,8 @@ tool has been used. One button saves every tool on the device.
 - A font embedded in a PDF often has only the characters it uses. Missing ones are written in a
   similar font, and you are told first.
 - Scans have no text to correct: there is no character recognition.
-- The signature is visual, without a certificate. Some documents need a qualified electronic
-  signature.
+- A drawn signature is a picture. With a certificate, the file also gets a digital signature (PAdES), without a
+  trusted timestamp, and the recipient decides whether the certificate is recognised. It is never a qualified signature.
 - Removing pages also removes the bookmarks, and the forms of added PDFs can no longer be filled in.
 - Forms do not calculate totals by themselves, and the older XFA forms made only for Adobe Reader do not open.
 - Cropping hides what is cut off, it does not erase it.
@@ -81,7 +81,7 @@ pnpm preview    # serves dist/ on http://localhost:4173
 ```
 
 ```bash
-pnpm test       # unit tests (needs poppler and unzip)
+pnpm test       # unit tests (needs poppler, openssl and unzip)
 pnpm test:e2e   # Chromium, Firefox, WebKit and a phone, on the built site
 ```
 

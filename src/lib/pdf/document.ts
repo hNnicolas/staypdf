@@ -47,8 +47,7 @@ export function hasCertifiedSignature(doc: PDFDocument): boolean {
 }
 
 /** Draws pictures (signature, date, short text) upright on the displayed page. */
-export async function stamp(bytes: Uint8Array, stamps: Stamp[]): Promise<Uint8Array> {
-  const doc = await load(bytes);
+export async function draw(doc: PDFDocument, stamps: Stamp[]): Promise<void> {
   const embedded = new Map<Uint8Array, Awaited<ReturnType<typeof doc.embedPng>>>();
   for (const { png, page: index, x, y, width, height } of stamps) {
     const page = doc.getPage(index);
@@ -56,6 +55,11 @@ export async function stamp(bytes: Uint8Array, stamps: Stamp[]): Promise<Uint8Ar
     embedded.set(png, image);
     page.drawImage(image, { x, y, width, height, rotate: degrees(page.getRotation().angle) });
   }
+}
+
+export async function stamp(bytes: Uint8Array, stamps: Stamp[]): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  await draw(doc, stamps);
   return write(doc);
 }
 
